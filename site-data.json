@@ -1,0 +1,187 @@
+{
+  "design": {
+    "windowMaxWidth": 1120,
+    "fontScale": 1.0,
+    "mascotSize": 230,
+    "accentColor": "#a464a1",
+    "bgColor": "#08080a",
+    "windowOpacity": 0.86,
+    "bgMode": "web",
+    "customBgImage": "",
+    "borderRadius": 16
+  },
+  "status": {
+    "open": false,
+    "subtext": "until i'm done with my queue",
+    "urlHost": "ihsadih.art",
+    "footerLeft": "© IhSadih. All rights reserved¿",
+    "footerRight": "GMT+8"
+  },
+  "home": {
+    "mascotSrc": "assets/images/gallery06/3ce2a54c.png",
+    "supportLabel": "▾ my oc / support ▾",
+    "supportLinks": [
+      { "label": "TH", "url": "https://toyhou.se/Sadih/characters/folder:8252027" },
+      { "label": "Boosty", "url": "https://boosty.to/sadih/single-payment/donation/837854/target?share=target_link" },
+      { "label": "Lava", "url": "https://app.lava.top/ihsadih?tabId=donate" }
+    ],
+    "socials": [
+      { "name": "FurAffinity", "icon": "fa", "url": "https://www.furaffinity.net/user/sadih/" },
+      { "name": "X (Main)", "icon": "x", "url": "https://x.com/IhSadih" },
+      { "name": "X (SFW Alt)", "icon": "xalt", "url": "https://x.com/IhSadih_Art" },
+      { "name": "Bluesky", "icon": "bsky", "url": "https://bsky.app/profile/ihsadih.bsky.social" },
+      { "name": "Telegram", "icon": "tg", "url": "https://t.me/ihsadih_art" },
+      { "name": "DeviantArt", "icon": "da", "url": "https://www.deviantart.com/sadihh" },
+      { "name": "Art Fight", "icon": "af", "url": "https://artfight.net/~IhSadih" },
+      { "name": "e621", "icon": "e6", "url": "https://e621.net/users/530482" }
+    ],
+    "ychLinks": [
+      { "label": "Check my FA for active YCH slots", "url": "https://www.furaffinity.net/gallery/sadih/folder/1609013/YCH-unsold" },
+      { "label": "YCH.art", "url": "https://ych.art/user/sadih" },
+      { "label": "ych.commishes", "url": "https://ych.commishes.com/user/Sadih" }
+    ]
+  },
+  "tos": {
+    "columns": [
+      {
+        "title": "> General",
+        "items": [
+          "Any species · NSFW / suggestive ok (18+ only).",
+          "Clear references required.",
+          "Major changes only at sketch stage; minor edits later.",
+          "English isn’t my first language — please use simple words.",
+          "GMT+8, replies may be delayed."
+        ]
+      },
+      {
+        "title": "> Payment",
+        "items": [
+          "EUR / USD via Boosty or Lava.Top.",
+          "50% prepayment before sketch.",
+          "No refunds (due to sanctions in my country)."
+        ]
+      },
+      {
+        "title": "> Process",
+        "items": [
+          "Max 3 months (usually ~1 month).",
+          "I’ll notify if delayed. Feel free to ping me.",
+          "Full personal rights; credit required when sharing.",
+          "Commercial use → ask me first."
+        ]
+      }
+    ],
+    "heartNote": "By commissioning me, you help me feel independent and pay for my life (and house) ♡",
+    "legalNote": "You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale."
+  },
+  "price": {
+    "eurToRub": 105,
+    "eurToUsd": 1.08,
+    "nsfwExtraPct": 0,
+    "categories": [
+      {
+        "id": "illustration",
+        "name": "Illustration",
+        "subtitle": "Full render + background",
+        "priceEur": 130,
+        "oldPriceEur": 0,
+        "isRefSheet": false,
+        "bullets": [
+          "Fully rendered with detailed shading",
+          "Atmospheric background",
+          "Expressive pose & emotion"
+        ],
+        "metaNote": "Extra character +60% · Complex details — discuss\n~3000px, 300 DPI",
+        "moreUrl": "https://www.furaffinity.net/gallery/sadih/folder/766711/Illustrations",
+        "images": [
+          "assets/images/gallery01/48a6e48c.jpg?v=hd",
+          "assets/images/gallery01/7f3c6964.jpg?v=hd",
+          "assets/images/gallery01/b979c855.jpg?v=hd"
+        ]
+      },
+      {
+        "id": "fullbody",
+        "name": "Full Body",
+        "subtitle": "Simple bg · sale until Apr 2027",
+        "priceEur": 50,
+        "oldPriceEur": 90,
+        "isRefSheet": false,
+        "bullets": [
+          "Fullcolor picture",
+          "Simple background / flat color",
+          "Expressive pose & emotion"
+        ],
+        "metaNote": "Valid until April 2027 · Extra character +60%\n~2000px, 300 DPI",
+        "moreUrl": "https://www.furaffinity.net/gallery/sadih/folder/766712/Without-Background",
+        "images": [
+          "assets/images/gallery02/047980dc.jpg?v=hd",
+          "assets/images/gallery02/20db691e.jpg?v=hd",
+          "assets/images/gallery02/13a1e254.jpg?v=hd"
+        ]
+      },
+      {
+        "id": "icon",
+        "name": "Icon",
+        "subtitle": "Portrait / headshot",
+        "priceEur": 20,
+        "oldPriceEur": 0,
+        "isRefSheet": false,
+        "bullets": [
+          "Fullcolor portrait",
+          "Abstract background",
+          "Expressive pose & emotion"
+        ],
+        "metaNote": "Extra character +60% · ~1000px, 300 DPI",
+        "moreUrl": "https://www.furaffinity.net/gallery/sadih/folder/842663/Icons",
+        "images": [
+          "assets/images/gallery03/08ee26f2.jpg?v=hd",
+          "assets/images/gallery03/3b88cda5.jpg?v=hd",
+          "assets/images/gallery03/0b1c2707.jpg?v=hd"
+        ]
+      },
+      {
+        "id": "refsheet",
+        "name": "Reference Sheet",
+        "subtitle": "Front & back + palette + headshot",
+        "priceEur": 130,
+        "oldPriceEur": 0,
+        "isRefSheet": true,
+        "bullets": [
+          "Front & back full-body view",
+          "Color palette & simple patterned background",
+          "Optional bio box + 1 headshot + 1 outfit or item"
+        ],
+        "metaNote": "",
+        "moreUrl": "",
+        "images": [
+          "assets/images/gallery04/a6413401.jpg",
+          "assets/images/gallery04/76f02009.jpg"
+        ]
+      }
+    ],
+    "refAddons": [
+      { "id": "headshots", "name": "Additional headshot", "minEur": 15, "maxEur": 15, "maxCount": 4 },
+      { "id": "items", "name": "Additional item / prop", "minEur": 10, "maxEur": 10, "maxCount": 5 },
+      { "id": "outfits", "name": "Additional outfit", "minEur": 20, "maxEur": 25, "maxCount": 3 },
+      { "id": "poses", "name": "Extra pose / angle", "minEur": 35, "maxEur": 40, "maxCount": 2 }
+    ],
+    "modelsBanner": {
+      "title": "3D & 2D Models",
+      "text": "I also can do 3D & 2D models. DM me for more information.",
+      "image": "assets/images/image02.jpg"
+    }
+  },
+  "order": {
+    "heading": "How to Order",
+    "introText": "Send a DM on any platform below. Twitter DMs often hide messages in spam — if I don’t reply within 2 days, message me on Telegram or FA.",
+    "dmLinks": [
+      { "label": "Telegram", "badge": "preferred", "url": "https://t.me/IhSadih" },
+      { "label": "FurAffinity", "badge": "", "url": "https://www.furaffinity.net/user/sadih/" },
+      { "label": "X / Twitter", "badge": "", "url": "https://x.com/IhSadih" },
+      { "label": "Bluesky", "badge": "", "url": "https://bsky.app/profile/ihsadih.bsky.social" }
+    ],
+    "trelloText": "Trello Queue — check current workload →",
+    "trelloUrl": "https://trello.com/b/LFzKvTze/sadihs-to-do",
+    "closingNote": "♡ thank you for choosing me ♡"
+  }
+}

@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IhSadih Studio — Визуальный редактор сайта</title>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #09090d;
+      --panel: #111117;
+      --card: #171720;
+      --card-2: #1e1e29;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-hi: rgba(255, 255, 255, 0.17);
+      --text: #ededf3;
+      --muted: #9898aa;
+      --dim: #666678;
+      --accent: #a464a1;
+      --accent-hi: #c484c1;
+      --green: #2eeb8c;
+      --red: #ff5678;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    html, body {
+      height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== TOP TOOLBAR ===== */
+    .topbar {
+      height: 54px;
+      background: #0d0d13;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; gap: 12px;
+      position: relative; z-index: 20;
+    }
+    .tb-left, .tb-center, .tb-right {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 9px;
+      font-weight: 700; font-size: 0.94rem; letter-spacing: -0.01em;
+      padding-right: 10px; border-right: 1px solid var(--line);
+    }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(164,100,161,0.32), rgba(46,235,140,0.2));
+      border: 1px solid rgba(164,100,161,0.45);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-family: var(--mono); color: var(--muted);
+      padding: 4px 9px; border-radius: 99px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+    }
+    .sync-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px rgba(46,235,140,0.6);
+    }
+    .sync-pill.dirty .sync-dot { background: #f5b942; box-shadow: 0 0 8px rgba(245,185,66,0.65); }
+
+    .seg {
+      display: inline-flex; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 9px; padding: 3px; gap: 2px;
+    }
+    .seg button {
+      background: transparent; border: none; color: var(--muted);
+      font-family: var(--font); font-size: 0.78rem; font-weight: 500;
+      padding: 5px 10px; border-radius: 6px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button.active {
+      background: rgba(164,100,161,0.22); color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(164,100,161,0.45);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 33px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font-family: var(--font); font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--line-hi); background: var(--card-2); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-sm { height: 27px; padding: 0 9px; font-size: 0.75rem; border-radius: 7px; }
+    .btn-icon { width: 27px; height: 27px; padding: 0; font-size: 0.78rem; }
+    .btn-danger:hover:not(:disabled) { border-color: rgba(255,86,120,0.5); color: var(--red); background: rgba(255,86,120,0.08); }
+    .btn-primary {
+      background: linear-gradient(135deg, #9a5797, #7742a3);
+      border-color: rgba(255,255,255,0.18); color: #fff; font-weight: 600;
+      box-shadow: 0 4px 18px rgba(164,100,161,0.28);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ae68ab, #864eb5);
+      border-color: rgba(255,255,255,0.3);
+      transform: translateY(-1px);
+    }
+    .btn-green {
+      background: rgba(46,235,140,0.14); border-color: rgba(46,235,140,0.45);
+      color: var(--green); font-weight: 600;
+    }
+    .btn-green:hover:not(:disabled) { background: rgba(46,235,140,0.22); }
+
+    /* ===== MAIN SPLIT WORKSPACE ===== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      height: calc(100vh - 54px);
+    }
+
+    /* ===== LEFT SIDEBAR ===== */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex; flex-direction: column;
+      min-height: 0;
+    }
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 8px 8px 0; gap: 4px;
+      border-bottom: 1px solid var(--line);
+      background: #0e0e14;
+      flex-shrink: 0;
+    }
+    .nav-tab {
+      background: transparent; border: 1px solid transparent; border-bottom: none;
+      border-radius: 9px 9px 0 0; padding: 8px 4px 9px;
+      color: var(--muted); cursor: pointer; font-family: var(--font);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.7rem; font-weight: 500; transition: all 0.14s ease;
+    }
+    .nav-tab .ic { font-size: 1.05rem; line-height: 1; }
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-tab.active {
+      color: #fff; background: var(--panel);
+      border-color: var(--line);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .sidebar-body {
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 14px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent;
+    }
+
+    /* ===== EDITOR CONTROLS ===== */
+    .sec {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sec-title {
+      font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .lbl {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; color: var(--muted); font-weight: 500;
+    }
+    .lbl .val { font-family: var(--mono); font-size: 0.74rem; color: var(--accent-hi); }
+
+    input[type="text"], input[type="number"], input[type="password"], input[type="url"], select, textarea {
+      width: 100%;
+      background: #0d0d13;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.83rem;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(164,100,161,0.18);
+    }
+    textarea { resize: vertical; min-height: 68px; line-height: 1.45; }
+    .mono-in { font-family: var(--mono); font-size: 0.78rem; }
+
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px;
+    }
+
+    .color-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: #0d0d13; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px;
+    }
+    .color-wrap input[type="color"] {
+      width: 28px; height: 24px; border: none; background: transparent; cursor: pointer; padding: 0;
+    }
+    .color-wrap input[type="text"] {
+      border: none; background: transparent; padding: 2px; font-family: var(--mono); font-size: 0.8rem;
+    }
+    .color-wrap input[type="text"]:focus { box-shadow: none; }
+
+    /* Theme preset chips */
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 99px;
+      border: 1px solid var(--line); background: #0d0d13;
+      color: var(--text); font-size: 0.75rem; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-chip:hover { border-color: var(--line-hi); transform: translateY(-1px); }
+    .preset-dot { width: 11px; height: 11px; border-radius: 50%; }
+
+    /* Big OPEN / CLOSED toggle card */
+    .status-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .st-opt {
+      padding: 11px 10px; border-radius: 10px;
+      border: 1px solid var(--line); background: #0d0d13;
+      color: var(--muted); font-weight: 700; font-size: 0.86rem;
+      letter-spacing: 0.06em; cursor: pointer; text-align: center;
+      transition: all 0.16s ease;
+    }
+    .st-opt:hover { border-color: var(--line-hi); color: var(--text); }
+    .st-opt.active-open {
+      background: rgba(46,235,140,0.14); border-color: var(--green);
+      color: var(--green); box-shadow: 0 0 18px rgba(46,235,140,0.14);
+    }
+    .st-opt.active-closed {
+      background: rgba(255,86,120,0.14); border-color: var(--red);
+      color: var(--red); box-shadow: 0 0 18px rgba(255,86,120,0.14);
+    }
+
+    /* Repeatable list items */
+    .list-stack { display: flex; flex-direction: column; gap: 8px; }
+    .item-card {
+      background: #101017; border: 1px solid var(--line);
+      border-radius: 10px; padding: 9px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .item-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .item-tag {
+      font-size: 0.72rem; font-family: var(--mono); color: var(--dim);
+    }
+    .item-actions { display: flex; gap: 4px; }
+
+    /* Accordion for Price categories */
+    .cat-acc {
+      background: #101017; border: 1px solid var(--line);
+      border-radius: 11px; overflow: hidden;
+    }
+    .cat-acc.open { border-color: rgba(164,100,161,0.4); }
+    .cat-acc-head {
+      padding: 10px 11px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; background: rgba(255,255,255,0.02);
+      user-select: none;
+    }
+    .cat-acc-head:hover { background: rgba(255,255,255,0.04); }
+    .cat-acc-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cat-acc-title strong { font-size: 0.88rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-acc-price { font-family: var(--mono); font-size: 0.78rem; color: var(--accent-hi); }
+    .cat-acc-body {
+      padding: 11px; border-top: 1px solid var(--line);
+      display: none; flex-direction: column; gap: 10px;
+    }
+    .cat-acc.open .cat-acc-body { display: flex; }
+
+    /* Dropzone & Gallery Grid */
+    .dropzone {
+      border: 1.5px dashed rgba(164,100,161,0.45);
+      background: rgba(164,100,161,0.05);
+      border-radius: 10px; padding: 14px 10px;
+      text-align: center; cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent-hi);
+      background: rgba(164,100,161,0.13);
+    }
+    .dropzone strong { font-size: 0.8rem; color: #fff; }
+    .dropzone span { font-size: 0.72rem; color: var(--muted); }
+
+    .thumb-preview-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .thumb-sq {
+      width: 64px; height: 64px; border-radius: 10px;
+      object-fit: cover; background: #0a0a0f;
+      border: 1px solid var(--line); flex-shrink: 0;
+    }
+
+    .art-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .art-tile {
+      position: relative; aspect-ratio: 1 / 1;
+      border-radius: 9px; overflow: hidden;
+      border: 1px solid var(--line); background: #0b0b10;
+      cursor: grab;
+    }
+    .art-tile.drag-over { border-color: var(--green); box-shadow: 0 0 0 2px rgba(46,235,140,0.4); }
+    .art-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .art-tile-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.78), transparent 55%);
+      opacity: 0; transition: opacity 0.15s ease;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 5px; gap: 3px;
+    }
+    .art-tile:hover .art-tile-overlay { opacity: 1; }
+    .mini-act {
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(14,14,20,0.86);
+      color: #fff; font-size: 0.7rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mini-act:hover { background: var(--accent); border-color: transparent; }
+    .mini-act.del:hover { background: var(--red); }
+    .art-badge-new {
+      position: absolute; top: 5px; left: 5px;
+      font-size: 0.62rem; font-family: var(--mono); font-weight: 600;
+      background: rgba(46,235,140,0.9); color: #05170e;
+      padding: 1px 5px; border-radius: 4px;
+    }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: var(--text); cursor: pointer;
+    }
+    .check-row input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Publish log & guide */
+    .guide-box {
+      background: #0d0d13; border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px;
+      font-size: 0.78rem; color: var(--muted); line-height: 1.55;
+    }
+    .guide-box summary {
+      cursor: pointer; color: var(--accent-hi); font-weight: 600; user-select: none;
+    }
+    .guide-box ol { margin: 8px 0 0 18px; display: flex; flex-direction: column; gap: 5px; }
+    .guide-box a { color: var(--green); text-decoration: none; }
+    .guide-box a:hover { text-decoration: underline; }
+    .guide-box code {
+      font-family: var(--mono); font-size: 0.73rem;
+      background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; color: #fff;
+    }
+
+    .pub-log {
+      font-family: var(--mono); font-size: 0.74rem; line-height: 1.5;
+      background: #0a0a0f; border: 1px solid var(--line); border-radius: 9px;
+      padding: 10px; max-height: 160px; overflow-y: auto;
+      color: var(--muted); white-space: pre-wrap; display: none;
+    }
+    .pub-log.show { display: block; }
+
+    .hint-text { font-size: 0.74rem; color: var(--dim); line-height: 1.45; }
+
+    /* ===== RIGHT LIVE PREVIEW PANE ===== */
+    .preview-pane {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(164,100,161,0.06), transparent 45%),
+        radial-gradient(#1a1a24 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+      display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    }
+    .preview-bar {
+      height: 40px; padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13,13,19,0.85);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
+    }
+    .preview-tabs { display: flex; gap: 4px; }
+    .ptab {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-family: var(--font); font-size: 0.76rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 7px; cursor: pointer; transition: all 0.14s;
+    }
+    .ptab:hover { color: var(--text); }
+    .ptab.active {
+      background: rgba(255,255,255,0.06); color: #fff; border-color: var(--line);
+    }
+    .preview-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); }
+
+    .preview-stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 0; overflow: hidden; position: relative;
+      transition: padding 0.22s ease;
+    }
+    .preview-stage.framed { padding: 18px; }
+    #previewFrame {
+      width: 100%; height: 100%;
+      border: none; background: #08080a;
+      transition: width 0.25s cubic-bezier(0.22,1,0.36,1), border-radius 0.25s ease, box-shadow 0.25s ease;
+    }
+    .preview-stage.framed #previewFrame {
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.72);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999;
+      background: #171722; border: 1px solid var(--accent);
+      color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive fallback */
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 360px 1fr; }
+      .tb-center { display: none; }
+    }
+    @media (max-width: 760px) {
+      html, body { overflow: auto; }
+      .workspace { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .preview-stage { height: 75vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="brand">
+        <span class="brand-icon">🕷</span>
+        <span>IhSadih Studio</span>
+      </div>
+      <div class="sync-pill" id="syncPill">
+        <span class="sync-dot"></span>
+        <span id="syncText">Загружено</span>
+      </div>
+    </div>
+
+    <div class="tb-center">
+      <div class="seg" id="deviceSeg">
+        <button class="active" data-device="desktop" title="Полный экран">🖥 ПК</button>
+        <button data-device="tablet" title="Планшет 768px">📱 Планшет</button>
+        <button data-device="mobile" title="Телефон 390px">📲 Телефон</button>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <button class="btn" id="btnUndo" disabled title="Отменить последнее изменение (Ctrl+Z)">↩ Отменить</button>
+      <a class="btn" href="index.html" target="_blank" rel="noopener" title="Открыть живой сайт">👁 Сайт</a>
+      <button class="btn" id="btnExportJson" title="Скачать site-data.json на ПК">💾 JSON</button>
+      <button class="btn btn-primary" id="btnPublishTop">☁️ Опубликовать</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <nav class="nav-tabs" id="sidebarTabs">
+        <button class="nav-tab active" data-sec="design"><span class="ic">🎨</span><span>Дизайн</span></button>
+        <button class="nav-tab" data-sec="home"><span class="ic">🏠</span><span>Home</span></button>
+        <button class="nav-tab" data-sec="tos"><span class="ic">📜</span><span>ToS</span></button>
+        <button class="nav-tab" data-sec="price"><span class="ic">💰</span><span>Price</span></button>
+        <button class="nav-tab" data-sec="order"><span class="ic">💌</span><span>Order</span></button>
+        <button class="nav-tab" data-sec="publish"><span class="ic">☁️</span><span>Публ.</span></button>
+      </nav>
+      <div class="sidebar-body" id="sidebarBody"></div>
+    </aside>
+
+    <!-- RIGHT LIVE PREVIEW -->
+    <section class="preview-pane">
+      <div class="preview-bar">
+        <div class="preview-tabs" id="previewTabs">
+          <button class="ptab active" data-ptab="home">Home</button>
+          <button class="ptab" data-ptab="tos">ToS</button>
+          <button class="ptab" data-ptab="price">Price</button>
+          <button class="ptab" data-ptab="order">Commission Me</button>
+        </div>
+        <div class="preview-meta" id="previewMeta">Live Preview · Desktop 100%</div>
+      </div>
+      <div class="preview-stage" id="previewStage">
+        <iframe id="previewFrame" src="index.html" title="Live site preview"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <input type="file" id="hiddenImportInput" accept=".json,application/json" style="display:none" />
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ================= FALLBACK DATA (synced with site-data.json) =================
+    const FALLBACK_DATA = {
+      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, bgMode: 'web', customBgImage: '', borderRadius: 16 },
+      status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
+      home: {
+        mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
+        supportLabel: '▾ my oc / support ▾',
+        supportLinks: [
+          { label: 'TH', url: 'https://toyhou.se/Sadih/characters/folder:8252027' },
+          { label: 'Boosty', url: 'https://boosty.to/sadih/single-payment/donation/837854/target?share=target_link' },
+          { label: 'Lava', url: 'https://app.lava.top/ihsadih?tabId=donate' }
+        ],
+        socials: [
+          { name: 'FurAffinity', icon: 'fa', url: 'https://www.furaffinity.net/user/sadih/' },
+          { name: 'X (Main)', icon: 'x', url: 'https://x.com/IhSadih' },
+          { name: 'X (SFW Alt)', icon: 'xalt', url: 'https://x.com/IhSadih_Art' },
+          { name: 'Bluesky', icon: 'bsky', url: 'https://bsky.app/profile/ihsadih.bsky.social' },
+          { name: 'Telegram', icon: 'tg', url: 'https://t.me/ihsadih_art' },
+          { name: 'DeviantArt', icon: 'da', url: 'https://www.deviantart.com/sadihh' },
+          { name: 'Art Fight', icon: 'af', url: 'https://artfight.net/~IhSadih' },
+          { name: 'e621', icon: 'e6', url: 'https://e621.net/users/530482' }
+        ],
+        ychLinks: [
+          { label: 'Check my FA for active YCH slots', url: 'https://www.furaffinity.net/gallery/sadih/folder/1609013/YCH-unsold' },
+          { label: 'YCH.art', url: 'https://ych.art/user/sadih' },
+          { label: 'ych.commishes', url: 'https://ych.commishes.com/user/Sadih' }
+        ]
+      },
+      tos: {
+        columns: [
+          { title: '> General', items: ['Any species · NSFW / suggestive ok (18+ only).', 'Clear references required.', 'Major changes only at sketch stage; minor edits later.', 'English isn’t my first language — please use simple words.', 'GMT+8, replies may be delayed.'] },
+          { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
+          { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
+        ],
+        heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
+        legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
+      },
+      price: {
+        eurToRub: 105, eurToUsd: 1.08, nsfwExtraPct: 0,
+        categories: [
+          { id: 'illustration', name: 'Illustration', subtitle: 'Full render + background', priceEur: 130, oldPriceEur: 0, isRefSheet: false, bullets: ['Fully rendered with detailed shading', 'Atmospheric background', 'Expressive pose & emotion'], metaNote: 'Extra character +60% · Complex details — discuss\n~3000px, 300 DPI', moreUrl: 'https://www.furaffinity.net/gallery/sadih/folder/766711/Illustrations', images: ['assets/images/gallery01/48a6e48c.jpg?v=hd', 'assets/images/gallery01/7f3c6964.jpg?v=hd', 'assets/images/gallery01/b979c855.jpg?v=hd'] },
+          { id: 'fullbody', name: 'Full Body', subtitle: 'Simple bg · sale until Apr 2027', priceEur: 50, oldPriceEur: 90, isRefSheet: false, bullets: ['Fullcolor picture', 'Simple background / flat color', 'Expressive pose & emotion'], metaNote: 'Valid until April 2027 · Extra character +60%\n~2000px, 300 DPI', moreUrl: 'https://www.furaffinity.net/gallery/sadih/folder/766712/Without-Background', images: ['assets/images/gallery02/047980dc.jpg?v=hd', 'assets/images/gallery02/20db691e.jpg?v=hd', 'assets/images/gallery02/13a1e254.jpg?v=hd'] },
+          { id: 'icon', name: 'Icon', subtitle: 'Portrait / headshot', priceEur: 20, oldPriceEur: 0, isRefSheet: false, bullets: ['Fullcolor portrait', 'Abstract background', 'Expressive pose & emotion'], metaNote: 'Extra character +60% · ~1000px, 300 DPI', moreUrl: 'https://www.furaffinity.net/gallery/sadih/folder/842663/Icons', images: ['assets/images/gallery03/08ee26f2.jpg?v=hd', 'assets/images/gallery03/3b88cda5.jpg?v=hd', 'assets/images/gallery03/0b1c2707.jpg?v=hd'] },
+          { id: 'refsheet', name: 'Reference Sheet', subtitle: 'Front & back + palette + headshot', priceEur: 130, oldPriceEur: 0, isRefSheet: true, bullets: ['Front & back full-body view', 'Color palette & simple patterned background', 'Optional bio box + 1 headshot + 1 outfit or item'], metaNote: '', moreUrl: '', images: ['assets/images/gallery04/a6413401.jpg', 'assets/images/gallery04/76f02009.jpg'] }
+        ],
+        refAddons: [
+          { id: 'headshots', name: 'Additional headshot', minEur: 15, maxEur: 15, maxCount: 4 },
+          { id: 'items', name: 'Additional item / prop', minEur: 10, maxEur: 10, maxCount: 5 },
+          { id: 'outfits', name: 'Additional outfit', minEur: 20, maxEur: 25, maxCount: 3 },
+          { id: 'poses', name: 'Extra pose / angle', minEur: 35, maxEur: 40, maxCount: 2 }
+        ],
+        modelsBanner: { title: '3D & 2D Models', text: 'I also can do 3D & 2D models. DM me for more information.', image: 'assets/images/image02.jpg' }
+      },
+      order: {
+        heading: 'How to Order',
+        introText: 'Send a DM on any platform below. Twitter DMs often hide messages in spam — if I don’t reply within 2 days, message me on Telegram or FA.',
+        dmLinks: [
+          { label: 'Telegram', badge: 'preferred', url: 'https://t.me/IhSadih' },
+          { label: 'FurAffinity', badge: '', url: 'https://www.furaffinity.net/user/sadih/' },
+          { label: 'X / Twitter', badge: '', url: 'https://x.com/IhSadih' },
+          { label: 'Bluesky', badge: '', url: 'https://bsky.app/profile/ihsadih.bsky.social' }
+        ],
+        trelloText: 'Trello Queue — check current workload →',
+        trelloUrl: 'https://trello.com/b/LFzKvTze/sadihs-to-do',
+        closingNote: '♡ thank you for choosing me ♡'
+      }
+    };
+
+    const ICON_OPTIONS = [
+      { id: 'fa', label: 'FurAffinity (лапка)' },
+      { id: 'x', label: 'X / Twitter' },
+      { id: 'xalt', label: 'X / Twitter Alt' },
+      { id: 'bsky', label: 'Bluesky (бабочка)' },
+      { id: 'tg', label: 'Telegram' },
+      { id: 'da', label: 'DeviantArt' },
+      { id: 'af', label: 'Art Fight (мечи)' },
+      { id: 'e6', label: 'e621' },
+      { id: 'link', label: 'Обычная ссылка' }
+    ];
+
+    const THEME_PRESETS = [
+      { name: 'IhSadih Classic', accent: '#a464a1', bg: '#08080a' },
+      { name: 'Emerald Web', accent: '#2eeb8c', bg: '#070b0a' },
+      { name: 'Crimson Velvet', accent: '#ff5678', bg: '#0b0709' },
+      { name: 'Neon Violet', accent: '#8b5cf6', bg: '#08070d' },
+      { name: 'Frost Ink', accent: '#5ea6ff', bg: '#07090e' }
+    ];
+
+    const LS_DRAFT = 'ihsadih_studio_draft_v1';
+    const LS_GH = 'ihsadih_studio_gh_v1';
+
+    let DATA = structuredClone(FALLBACK_DATA);
+    let LIVE_SNAPSHOT = structuredClone(FALLBACK_DATA);
+    let UNDO_STACK = [];
+    let ACTIVE_SEC = 'design';
+    let PREVIEW_TAB = 'home';
+    let OPEN_CAT_ID = 'illustration';
+    let IS_DIRTY = false;
+
+    // Pending binary files to upload on GitHub Publish:
+    // key = virtual path (e.g. "assets/images/uploads/art_1234.jpg")
+    // val = { base64: "...", dataUrl: "data:image/...;base64,...", name: "file.jpg" }
+    const PENDING_FILES = new Map();
+
+    // Reverse lookup: dataUrl -> repoPath, so we keep site-data.json clean on Publish
+    const DATAURL_TO_PATH = new Map();
+
+    const frame = document.getElementById('previewFrame');
+    const sidebarBody = document.getElementById('sidebarBody');
+    const syncPill = document.getElementById('syncPill');
+    const syncText = document.getElementById('syncText');
+    const btnUndo = document.getElementById('btnUndo');
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // ================= PREVIEW SYNC & UNDO =================
+    function buildPreviewData() {
+      // Replace any repo path that exists in PENDING_FILES with its live dataUrl so preview renders 0ms
+      const clone = structuredClone(DATA);
+      const resolveSrc = (src) => {
+        if (!src) return src;
+        const clean = src.split('?')[0];
+        if (PENDING_FILES.has(clean)) return PENDING_FILES.get(clean).dataUrl;
+        return src;
+      };
+      if (clone.design) clone.design.customBgImage = resolveSrc(clone.design.customBgImage);
+      if (clone.home) clone.home.mascotSrc = resolveSrc(clone.home.mascotSrc);
+      if (clone.price) {
+        (clone.price.categories || []).forEach(c => {
+          c.images = (c.images || []).map(resolveSrc);
+        });
+        if (clone.price.modelsBanner) {
+          clone.price.modelsBanner.image = resolveSrc(clone.price.modelsBanner.image);
+        }
+      }
+      return clone;
+    }
+
+    function sendPreview(switchTab) {
+      if (!frame.contentWindow) return;
+      const msg = { type: 'IHSADIH_PREVIEW', data: buildPreviewData() };
+      if (switchTab) {
+        PREVIEW_TAB = switchTab;
+        msg.tab = switchTab;
+        document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('active', b.dataset.ptab === switchTab));
+      }
+      frame.contentWindow.postMessage(msg, '*');
+    }
+
+    function pushUndo() {
+      UNDO_STACK.push(JSON.stringify(DATA));
+      if (UNDO_STACK.length > 35) UNDO_STACK.shift();
+      btnUndo.disabled = UNDO_STACK.length === 0;
+    }
+
+    function markDirty() {
+      IS_DIRTY = true;
+      syncPill.classList.add('dirty');
+      const fCount = PENDING_FILES.size;
+      syncText.textContent = fCount ? `Изменено (+${fCount} фото)` : 'Есть правки';
+      try {
+        // Save text draft (if no giant base64 strings inside DATA, it's tiny!)
+        localStorage.setItem(LS_DRAFT, JSON.stringify(DATA));
+      } catch (_) {}
+      sendPreview();
+    }
+
+    function markClean(label = 'Опубликовано') {
+      IS_DIRTY = false;
+      syncPill.classList.remove('dirty');
+      syncText.textContent = label;
+    }
+
+    function undo() {
+      if (!UNDO_STACK.length) return;
+      const prev = UNDO_STACK.pop();
+      DATA = JSON.parse(prev);
+      btnUndo.disabled = UNDO_STACK.length === 0;
+      renderSidebar();
+      markDirty();
+      showToast('↩ Изменение отменено');
+    }
+
+    // ================= IMAGE DROP / OPTIMIZE ENGINE =================
+    function processImageFile(file, { preserveAlphaOrAnim = false, maxDim = 1800, quality = 0.90 } = {}) {
+      return new Promise((resolve, reject) => {
+        const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+        const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+        reader.onload = () => {
+          const rawDataUrl = reader.result;
+          // Preserve animated GIFs or transparent PNGs (like mascot / custom BG) directly
+          if (isGif || (preserveAlphaOrAnim && isPng)) {
+            const ext = isGif ? 'gif' : 'png';
+            const base64 = rawDataUrl.split(',')[1];
+            return resolve({ dataUrl: rawDataUrl, base64, ext });
+          }
+          const img = new Image();
+          img.onload = () => {
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const outMime = preserveAlphaOrAnim ? 'image/png' : 'image/jpeg';
+            const outExt = preserveAlphaOrAnim ? 'png' : 'jpg';
+            const outDataUrl = canvas.toDataURL(outMime, quality);
+            resolve({ dataUrl: outDataUrl, base64: outDataUrl.split(',')[1], ext: outExt });
+          };
+          img.onerror = () => reject(new Error('Неподдерживаемый формат изображения'));
+          img.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function queueUploadFile(file, prefix, opts = {}) {
+      const processed = await processImageFile(file, opts);
+      const stamp = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      const path = `assets/images/uploads/${prefix}_${stamp}.${processed.ext}`;
+      PENDING_FILES.set(path, { base64: processed.base64, dataUrl: processed.dataUrl, name: file.name });
+      DATAURL_TO_PATH.set(processed.dataUrl, path);
+      return path;
+    }
+
+    function wireDropzone(el, onFiles, accept = 'image/*', multiple = false) {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = accept; inp.multiple = multiple;
+      inp.style.display = 'none';
+      el.appendChild(inp);
+
+      el.addEventListener('click', (e) => {
+        if (e.target === inp) return;
+        inp.click();
+      });
+      inp.addEventListener('change', () => {
+        if (inp.files && inp.files.length) onFiles(Array.from(inp.files));
+        inp.value = '';
+      });
+      el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('dragover'); });
+      el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+      el.addEventListener('drop', e => {
+        e.preventDefault(); el.classList.remove('dragover');
+        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+        if (files.length) onFiles(multiple ? files : [files[0]]);
+      });
+    }
+
+    function getDisplaySrc(src) {
+      if (!src) return '';
+      const clean = src.split('?')[0];
+      return PENDING_FILES.has(clean) ? PENDING_FILES.get(clean).dataUrl : src;
+    }
+
+    // ================= SIDEBAR RENDERERS =================
+    function renderSidebar() {
+      if (ACTIVE_SEC === 'design') renderDesignTab();
+      else if (ACTIVE_SEC === 'home') renderHomeTab();
+      else if (ACTIVE_SEC === 'tos') renderTosTab();
+      else if (ACTIVE_SEC === 'price') renderPriceTab();
+      else if (ACTIVE_SEC === 'order') renderOrderTab();
+      else if (ACTIVE_SEC === 'publish') renderPublishTab();
+    }
+
+    // ---------- 1. DESIGN TAB ----------
+    function renderDesignTab() {
+      const d = DATA.design;
+      sidebarBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">✨ Готовые цветовые темы</div></div>
+          <div class="presets">
+            ${THEME_PRESETS.map((p, i) => `
+              <button class="preset-chip" data-preset="${i}">
+                <span class="preset-dot" style="background:${p.accent}"></span>
+                <span>${p.name}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <div class="lbl"><span>Акцентный цвет</span></div>
+              <div class="color-wrap">
+                <input type="color" id="dAccentPick" value="${esc(d.accentColor)}" />
+                <input type="text" id="dAccentHex" value="${esc(d.accentColor)}" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Цвет фона</span></div>
+              <div class="color-wrap">
+                <input type="color" id="dBgPick" value="${esc(d.bgColor)}" />
+                <input type="text" id="dBgHex" value="${esc(d.bgColor)}" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">📐 Размеры и масштаб</div></div>
+          <div class="field">
+            <div class="lbl"><span>Ширина окна</span><span class="val" id="vWinW">${d.windowMaxWidth}px</span></div>
+            <input type="range" id="rWinW" min="820" max="1380" step="10" value="${d.windowMaxWidth}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Масштаб шрифта</span><span class="val" id="vFont">${Number(d.fontScale).toFixed(2)}×</span></div>
+            <input type="range" id="rFont" min="0.85" max="1.25" step="0.02" value="${d.fontScale}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Размер маскота</span><span class="val" id="vMascot">${d.mascotSize}px</span></div>
+            <input type="range" id="rMascot" min="140" max="290" step="5" value="${d.mascotSize}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Плотность стекла окна</span><span class="val" id="vOp">${Math.round(d.windowOpacity * 100)}%</span></div>
+            <input type="range" id="rOp" min="0.55" max="1" step="0.02" value="${d.windowOpacity}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Скругление углов</span><span class="val" id="vRad">${d.borderRadius}px</span></div>
+            <input type="range" id="rRad" min="0" max="28" step="1" value="${d.borderRadius}" />
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">🕸 Фоновая анимация</div></div>
+          <div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
+            <button class="${d.bgMode === 'web' ? 'active' : ''}" data-bgmode="web">🕸 Паутина</button>
+            <button class="${d.bgMode === 'gif' ? 'active' : ''}" data-bgmode="gif">🎞 Своя GIF</button>
+            <button class="${d.bgMode === 'solid' ? 'active' : ''}" data-bgmode="solid">⬛ Чистый</button>
+          </div>
+          ${d.bgMode === 'gif' ? `
+            <div class="dropzone" id="dzCustomBg">
+              <strong>Перетащи GIF / картинку на фон</strong>
+              <span>Анимация GIF полностью сохранится</span>
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Или прямая ссылка / путь</span></div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="dBgGifUrl" value="${esc(d.customBgImage)}" placeholder="assets/images/... или https://..." />
+                ${d.customBgImage ? `<button class="btn btn-sm btn-danger" id="btnClearBgGif">✕</button>` : ''}
+              </div>
+            </div>
+          ` : `<p class="hint-text">Интерактивная паутина реагирует на мышку и автоматически подстраивается под твой акцентный цвет.</p>`}
+        </div>
+      `;
+
+      sidebarBody.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushUndo();
+          const p = THEME_PRESETS[Number(btn.dataset.preset)];
+          d.accentColor = p.accent; d.bgColor = p.bg;
+          renderDesignTab(); markDirty();
+        });
+      });
+
+      const bindColor = (pickId, hexId, key) => {
+        const pick = document.getElementById(pickId), hex = document.getElementById(hexId);
+        pick.addEventListener('input', () => { d[key] = pick.value; hex.value = pick.value; markDirty(); });
+        pick.addEventListener('change', () => pushUndo());
+        hex.addEventListener('input', () => {
+          if (/^#[0-9a-f]{6}$/i.test(hex.value.trim())) {
+            d[key] = hex.value.trim(); pick.value = d[key]; markDirty();
+          }
+        });
+      };
+      bindColor('dAccentPick', 'dAccentHex', 'accentColor');
+      bindColor('dBgPick', 'dBgHex', 'bgColor');
+
+      const bindRange = (id, outId, key, fmt) => {
+        const el = document.getElementById(id), out = document.getElementById(outId);
+        el.addEventListener('pointerdown', () => pushUndo(), { once: false });
+        el.addEventListener('input', () => {
+          d[key] = Number(el.value);
+          out.textContent = fmt(d[key]);
+          markDirty();
+        });
+      };
+      bindRange('rWinW', 'vWinW', 'windowMaxWidth', v => v + 'px');
+      bindRange('rFont', 'vFont', 'fontScale', v => v.toFixed(2) + '×');
+      bindRange('rMascot', 'vMascot', 'mascotSize', v => v + 'px');
+      bindRange('rOp', 'vOp', 'windowOpacity', v => Math.round(v * 100) + '%');
+      bindRange('rRad', 'vRad', 'borderRadius', v => v + 'px');
+
+      sidebarBody.querySelectorAll('[data-bgmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushUndo();
+          d.bgMode = btn.dataset.bgmode;
+          renderDesignTab(); markDirty();
+        });
+      });
+
+      const dzBg = document.getElementById('dzCustomBg');
+      if (dzBg) {
+        wireDropzone(dzBg, async (files) => {
+          pushUndo();
+          const path = await queueUploadFile(files[0], 'bg', { preserveAlphaOrAnim: true, maxDim: 1920 });
+          d.customBgImage = path;
+          renderDesignTab(); markDirty();
+          showToast('🎞 Фон загружен в превью!');
+        });
+        document.getElementById('dBgGifUrl').addEventListener('input', e => { d.customBgImage = e.target.value; markDirty(); });
+        const clearBtn = document.getElementById('btnClearBgGif');
+        if (clearBtn) clearBtn.addEventListener('click', () => { pushUndo(); d.customBgImage = ''; renderDesignTab(); markDirty(); });
+      }
+    }
+
+    // ---------- 2. HOME TAB ----------
+    function renderHomeTab() {
+      const h = DATA.home;
+      const st = DATA.status;
+
+      sidebarBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">⚡ Статус комишек (1 клик)</div></div>
+          <div class="status-toggle">
+            <button class="st-opt ${st.open ? 'active-open' : ''}" id="btnStOpen">🟢 OPEN</button>
+            <button class="st-opt ${!st.open ? 'active-closed' : ''}" id="btnStClosed">🔴 CLOSED</button>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Подпись под статусом</span></div>
+            <input type="text" id="inStSub" value="${esc(st.subtext)}" placeholder="until i'm done with my queue" />
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">🕷 Маскот (картинка слева)</div></div>
+          <div class="thumb-preview-row">
+            <img class="thumb-sq" src="${esc(getDisplaySrc(h.mascotSrc))}" alt="Mascot" />
+            <div class="dropzone" id="dzMascot" style="flex:1; padding:10px;">
+              <strong>Заменить маскота</strong>
+              <span>PNG с прозрачностью / GIF</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">💖 My OC / Support</div>
+            <button class="btn btn-sm" id="btnAddSup">+ Кнопка</button>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Заголовок под маскотом</span></div>
+            <input type="text" id="inSupLbl" value="${esc(h.supportLabel)}" />
+          </div>
+          <div class="list-stack" id="supList">
+            ${(h.supportLinks || []).map((s, i) => `
+              <div class="item-card">
+                <div class="item-bar">
+                  <span class="item-tag">#${i + 1}</span>
+                  <div class="item-actions">
+                    <button class="btn btn-icon" data-sup-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn btn-icon" data-sup-dn="${i}" ${i === h.supportLinks.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn btn-icon btn-danger" data-sup-del="${i}">✕</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <input type="text" data-sup-k="label" data-i="${i}" value="${esc(s.label)}" placeholder="Название" />
+                  <input type="text" data-sup-k="url" data-i="${i}" value="${esc(s.url)}" placeholder="https://..." />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">🌐 Соцсети</div>
+            <button class="btn btn-sm" id="btnAddSoc">+ Соцсеть</button>
+          </div>
+          <div class="list-stack">
+            ${(h.socials || []).map((s, i) => `
+              <div class="item-card">
+                <div class="item-bar">
+                  <span class="item-tag">${esc(s.name || 'Соцсеть')}</span>
+                  <div class="item-actions">
+                    <button class="btn btn-icon" data-soc-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn btn-icon" data-soc-dn="${i}" ${i === h.socials.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn btn-icon btn-danger" data-soc-del="${i}">✕</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <input type="text" data-soc-k="name" data-i="${i}" value="${esc(s.name)}" placeholder="Название" />
+                  <select data-soc-k="icon" data-i="${i}">
+                    ${ICON_OPTIONS.map(o => `<option value="${o.id}" ${s.icon === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}
+                  </select>
+                </div>
+                <input type="text" data-soc-k="url" data-i="${i}" value="${esc(s.url)}" placeholder="https://..." />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">🏷 Кнопки YCH</div>
+            <button class="btn btn-sm" id="btnAddYch">+ YCH</button>
+          </div>
+          <div class="list-stack">
+            ${(h.ychLinks || []).map((y, i) => `
+              <div class="item-card">
+                <div class="item-bar">
+                  <span class="item-tag">#${i + 1}</span>
+                  <div class="item-actions">
+                    <button class="btn btn-icon" data-ych-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn btn-icon" data-ych-dn="${i}" ${i === h.ychLinks.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn btn-icon btn-danger" data-ych-del="${i}">✕</button>
+                  </div>
+                </div>
+                <input type="text" data-ych-k="label" data-i="${i}" value="${esc(y.label)}" placeholder="Текст кнопки" />
+                <input type="text" data-ych-k="url" data-i="${i}" value="${esc(y.url)}" placeholder="https://..." />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">🪟 Шапка и подвал окна</div></div>
+          <div class="field">
+            <div class="lbl"><span>Адрес в строке браузера</span></div>
+            <input type="text" id="inHost" value="${esc(st.urlHost)}" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <div class="lbl"><span>Копирайт слева</span></div>
+              <input type="text" id="inFootL" value="${esc(st.footerLeft)}" />
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Справа (часовой пояс)</span></div>
+              <input type="text" id="inFootR" value="${esc(st.footerRight)}" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnStOpen').addEventListener('click', () => { pushUndo(); st.open = true; renderHomeTab(); markDirty(); });
+      document.getElementById('btnStClosed').addEventListener('click', () => { pushUndo(); st.open = false; renderHomeTab(); markDirty(); });
+      document.getElementById('inStSub').addEventListener('input', e => { st.subtext = e.target.value; markDirty(); });
+      document.getElementById('inSupLbl').addEventListener('input', e => { h.supportLabel = e.target.value; markDirty(); });
+      document.getElementById('inHost').addEventListener('input', e => { st.urlHost = e.target.value; markDirty(); });
+      document.getElementById('inFootL').addEventListener('input', e => { st.footerLeft = e.target.value; markDirty(); });
+      document.getElementById('inFootR').addEventListener('input', e => { st.footerRight = e.target.value; markDirty(); });
+
+      wireDropzone(document.getElementById('dzMascot'), async (files) => {
+        pushUndo();
+        const path = await queueUploadFile(files[0], 'mascot', { preserveAlphaOrAnim: true, maxDim: 900 });
+        h.mascotSrc = path;
+        renderHomeTab(); markDirty();
+        showToast('🕷 Маскот обновлён в превью!');
+      });
+
+      const bindArr = (arr, prefix, rerender, defItem) => {
+        sidebarBody.querySelectorAll(`[data-${prefix}-k]`).forEach(el => {
+          el.addEventListener('input', () => { arr[Number(el.dataset.i)][el.dataset[`${prefix}K`]] = el.value; markDirty(); });
+        });
+        sidebarBody.querySelectorAll(`[data-${prefix}-up]`).forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset[`${prefix}Up`]); pushUndo();
+          [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; rerender(); markDirty();
+        }));
+        sidebarBody.querySelectorAll(`[data-${prefix}-dn]`).forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset[`${prefix}Dn`]); pushUndo();
+          [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; rerender(); markDirty();
+        }));
+        sidebarBody.querySelectorAll(`[data-${prefix}-del]`).forEach(b => b.addEventListener('click', () => {
+          pushUndo(); arr.splice(Number(b.dataset[`${prefix}Del`]), 1); rerender(); markDirty();
+        }));
+      };
+      bindArr(h.supportLinks, 'sup', renderHomeTab);
+      bindArr(h.socials, 'soc', renderHomeTab);
+      bindArr(h.ychLinks, 'ych', renderHomeTab);
+
+      document.getElementById('btnAddSup').addEventListener('click', () => { pushUndo(); h.supportLinks.push({ label: 'New', url: 'https://' }); renderHomeTab(); markDirty(); });
+      document.getElementById('btnAddSoc').addEventListener('click', () => { pushUndo(); h.socials.push({ name: 'Link', icon: 'link', url: 'https://' }); renderHomeTab(); markDirty(); });
+      document.getElementById('btnAddYch').addEventListener('click', () => { pushUndo(); h.ychLinks.push({ label: 'New YCH', url: 'https://' }); renderHomeTab(); markDirty(); });
+    }
+
+    // ---------- 3. ToS TAB ----------
+    function renderTosTab() {
+      const t = DATA.tos;
+      sidebarBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">📜 Колонки правил</div>
+            <button class="btn btn-sm" id="btnAddTosCol">+ Колонка</button>
+          </div>
+          <p class="hint-text">Каждый пункт пиши с новой строки — на сайте он автоматически станет аккуратным пунктом списка.</p>
+          <div class="list-stack">
+            ${(t.columns || []).map((col, i) => `
+              <div class="item-card">
+                <div class="item-bar">
+                  <span class="item-tag">Колонка #${i + 1}</span>
+                  <div class="item-actions">
+                    <button class="btn btn-icon" data-tc-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn btn-icon" data-tc-dn="${i}" ${i === t.columns.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn btn-icon btn-danger" data-tc-del="${i}">✕</button>
+                  </div>
+                </div>
+                <input type="text" data-tc-title="${i}" value="${esc(col.title)}" placeholder="> Заголовок" />
+                <textarea data-tc-items="${i}" rows="4" placeholder="Один пункт на строку">${esc((col.items || []).join('\n'))}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">♡ Нижние заметки</div></div>
+          <div class="field">
+            <div class="lbl"><span>Тёплая заметка</span></div>
+            <textarea id="inTosHeart" rows="2">${esc(t.heartNote)}</textarea>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Права / запрет AI & NFT</span></div>
+            <textarea id="inTosLegal" rows="2">${esc(t.legalNote)}</textarea>
+          </div>
+        </div>
+      `;
+
+      sidebarBody.querySelectorAll('[data-tc-title]').forEach(el => el.addEventListener('input', () => {
+        t.columns[Number(el.dataset.tcTitle)].title = el.value; markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-tc-items]').forEach(el => el.addEventListener('input', () => {
+        t.columns[Number(el.dataset.tcItems)].items = el.value.split('\n').map(s => s.trim()).filter(Boolean); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-tc-up]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.tcUp); pushUndo(); [t.columns[i-1], t.columns[i]] = [t.columns[i], t.columns[i-1]]; renderTosTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-tc-dn]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.tcDn); pushUndo(); [t.columns[i+1], t.columns[i]] = [t.columns[i], t.columns[i+1]]; renderTosTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-tc-del]').forEach(b => b.addEventListener('click', () => {
+        pushUndo(); t.columns.splice(Number(b.dataset.tcDel), 1); renderTosTab(); markDirty();
+      }));
+      document.getElementById('btnAddTosCol').addEventListener('click', () => {
+        pushUndo(); t.columns.push({ title: '> New Section', items: ['New rule'] }); renderTosTab(); markDirty();
+      });
+      document.getElementById('inTosHeart').addEventListener('input', e => { t.heartNote = e.target.value; markDirty(); });
+      document.getElementById('inTosLegal').addEventListener('input', e => { t.legalNote = e.target.value; markDirty(); });
+    }
+
+    // ---------- 4. PRICE TAB ----------
+    function renderPriceTab() {
+      const pr = DATA.price;
+      sidebarBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">💱 Курсы калькулятора</div></div>
+          <div class="field-row-3">
+            <div class="field">
+              <div class="lbl"><span>1 € → ₽</span></div>
+              <input type="number" id="inRub" step="1" value="${pr.eurToRub}" />
+            </div>
+            <div class="field">
+              <div class="lbl"><span>1 € → $</span></div>
+              <input type="number" id="inUsd" step="0.01" value="${pr.eurToUsd}" />
+            </div>
+            <div class="field">
+              <div class="lbl"><span>NSFW +%</span></div>
+              <input type="number" id="inNsfwPct" step="5" min="0" value="${pr.nsfwExtraPct || 0}" />
+            </div>
+          </div>
+          <p class="hint-text">NSFW +% = 0 означает «без доплаты». Если поставить, например, 20 — калькулятор сам прибавит +20% при выборе NSFW.</p>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">🖼 Категории прайса и арты</div>
+            <button class="btn btn-sm" id="btnAddCat">+ Категория</button>
+          </div>
+          <div class="list-stack">
+            ${(pr.categories || []).map((c, ci) => {
+              const isOpen = OPEN_CAT_ID === c.id;
+              return `
+                <div class="cat-acc ${isOpen ? 'open' : ''}">
+                  <div class="cat-acc-head" data-toggle-cat="${esc(c.id)}">
+                    <div class="cat-acc-title">
+                      <span>${isOpen ? '▾' : '▸'}</span>
+                      <strong>${esc(c.name || 'Без названия')}</strong>
+                      <span class="cat-acc-price">${c.priceEur} €</span>
+                    </div>
+                    <div class="item-actions" onclick="event.stopPropagation()">
+                      <button class="btn btn-icon" data-cat-up="${ci}" ${ci === 0 ? 'disabled' : ''}>↑</button>
+                      <button class="btn btn-icon" data-cat-dn="${ci}" ${ci === pr.categories.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button class="btn btn-icon btn-danger" data-cat-del="${ci}">✕</button>
+                    </div>
+                  </div>
+                  <div class="cat-acc-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <div class="lbl"><span>Название</span></div>
+                        <input type="text" data-ck="name" data-ci="${ci}" value="${esc(c.name)}" />
+                      </div>
+                      <div class="field">
+                        <div class="lbl"><span>Подзаголовок (в калькул.)</span></div>
+                        <input type="text" data-ck="subtitle" data-ci="${ci}" value="${esc(c.subtitle)}" />
+                      </div>
+                    </div>
+                    <div class="field-row">
+                      <div class="field">
+                        <div class="lbl"><span>Цена (€)</span></div>
+                        <input type="number" data-ck="priceEur" data-ci="${ci}" value="${c.priceEur}" />
+                      </div>
+                      <div class="field">
+                        <div class="lbl"><span>Старая цена € (0 = нет)</span></div>
+                        <input type="number" data-ck="oldPriceEur" data-ci="${ci}" value="${c.oldPriceEur || 0}" />
+                      </div>
+                    </div>
+                    <label class="check-row">
+                      <input type="checkbox" data-ck="isRefSheet" data-ci="${ci}" ${c.isRefSheet ? 'checked' : ''} />
+                      <span>Режим Reference Sheet (допы вместо доп. персонажей)</span>
+                    </label>
+                    <div class="field">
+                      <div class="lbl"><span>Пункты описания (1 строка = 1 пункт)</span></div>
+                      <textarea data-ck="bullets" data-ci="${ci}" rows="3">${esc((c.bullets || []).join('\n'))}</textarea>
+                    </div>
+                    <div class="field">
+                      <div class="lbl"><span>Подпись внизу (размер, доп. персы)</span></div>
+                      <textarea data-ck="metaNote" data-ci="${ci}" rows="2">${esc(c.metaNote || '')}</textarea>
+                    </div>
+                    <div class="field">
+                      <div class="lbl"><span>Ссылка «More examples»</span></div>
+                      <input type="text" data-ck="moreUrl" data-ci="${ci}" value="${esc(c.moreUrl || '')}" placeholder="https://..." />
+                    </div>
+
+                    <div class="field">
+                      <div class="lbl"><span>Примеры артов (${(c.images || []).length}) — перетаскивай для порядка!</span></div>
+                      <div class="art-grid" data-art-grid="${ci}">
+                        ${(c.images || []).map((imgSrc, ii) => {
+                          const isNew = PENDING_FILES.has(imgSrc.split('?')[0]);
+                          return `
+                            <div class="art-tile" draggable="true" data-ci="${ci}" data-ii="${ii}">
+                              <img src="${esc(getDisplaySrc(imgSrc))}" alt="" />
+                              ${isNew ? '<span class="art-badge-new">NEW</span>' : ''}
+                              <div class="art-tile-overlay">
+                                <div style="display:flex; gap:3px;">
+                                  <button class="mini-act" data-img-l="${ci}:${ii}" title="Влево">←</button>
+                                  <button class="mini-act" data-img-r="${ci}:${ii}" title="Вправо">→</button>
+                                </div>
+                                <button class="mini-act del" data-img-del="${ci}:${ii}" title="Удалить арт">✕</button>
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                      <div class="dropzone" data-dz-cat="${ci}" style="margin-top:6px;">
+                        <strong>+ Перетащи сюда арты или нажми</strong>
+                        <span>Можно сразу несколько · авто-HD до 1800px</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">➕ Допы Reference Sheet</div>
+            <button class="btn btn-sm" id="btnAddAddon">+ Доп</button>
+          </div>
+          <div class="list-stack">
+            ${(pr.refAddons || []).map((a, i) => `
+              <div class="item-card">
+                <div class="item-bar">
+                  <span class="item-tag">${esc(a.name)}</span>
+                  <button class="btn btn-icon btn-danger" data-ad-del="${i}">✕</button>
+                </div>
+                <input type="text" data-ad-k="name" data-i="${i}" value="${esc(a.name)}" placeholder="Название допа" />
+                <div class="field-row-3">
+                  <div class="field"><div class="lbl"><span>Мин €</span></div><input type="number" data-ad-k="minEur" data-i="${i}" value="${a.minEur}" /></div>
+                  <div class="field"><div class="lbl"><span>Макс €</span></div><input type="number" data-ad-k="maxEur" data-i="${i}" value="${a.maxEur}" /></div>
+                  <div class="field"><div class="lbl"><span>Макс шт</span></div><input type="number" data-ad-k="maxCount" data-i="${i}" value="${a.maxCount}" /></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">🧊 Баннер 3D & 2D Models</div></div>
+          <div class="thumb-preview-row">
+            <img class="thumb-sq" src="${esc(getDisplaySrc(pr.modelsBanner?.image))}" alt="3D" />
+            <div class="dropzone" id="dzModelsImg" style="flex:1; padding:10px;">
+              <strong>Заменить превью</strong>
+              <span>JPG / PNG / GIF</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Заголовок</span></div>
+            <input type="text" id="inModTitle" value="${esc(pr.modelsBanner?.title)}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Текст</span></div>
+            <input type="text" id="inModText" value="${esc(pr.modelsBanner?.text)}" />
+          </div>
+        </div>
+      `;
+
+      document.getElementById('inRub').addEventListener('input', e => { pr.eurToRub = Number(e.target.value) || 105; markDirty(); });
+      document.getElementById('inUsd').addEventListener('input', e => { pr.eurToUsd = Number(e.target.value) || 1.08; markDirty(); });
+      document.getElementById('inNsfwPct').addEventListener('input', e => { pr.nsfwExtraPct = Number(e.target.value) || 0; markDirty(); });
+
+      sidebarBody.querySelectorAll('[data-toggle-cat]').forEach(h => {
+        h.addEventListener('click', () => {
+          const id = h.dataset.toggleCat;
+          OPEN_CAT_ID = OPEN_CAT_ID === id ? '' : id;
+          renderPriceTab();
+        });
+      });
+
+      sidebarBody.querySelectorAll('[data-cat-up]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.catUp); pushUndo(); [pr.categories[i-1], pr.categories[i]] = [pr.categories[i], pr.categories[i-1]]; renderPriceTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-cat-dn]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.catDn); pushUndo(); [pr.categories[i+1], pr.categories[i]] = [pr.categories[i], pr.categories[i+1]]; renderPriceTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-cat-del]').forEach(b => b.addEventListener('click', () => {
+        if (!confirm('Удалить эту категорию из прайса?')) return;
+        pushUndo(); pr.categories.splice(Number(b.dataset.catDel), 1); renderPriceTab(); markDirty();
+      }));
+      document.getElementById('btnAddCat').addEventListener('click', () => {
+        pushUndo();
+        const id = 'cat_' + Date.now().toString(36);
+        pr.categories.push({ id, name: 'New Type', subtitle: 'Short description', priceEur: 60, oldPriceEur: 0, isRefSheet: false, bullets: ['Fullcolor artwork'], metaNote: '~2500px, 300 DPI', moreUrl: '', images: [] });
+        OPEN_CAT_ID = id;
+        renderPriceTab(); markDirty();
+      });
+
+      sidebarBody.querySelectorAll('[data-ck]').forEach(el => {
+        const ci = Number(el.dataset.ci), k = el.dataset.ck;
+        const handler = () => {
+          const cat = pr.categories[ci];
+          if (k === 'isRefSheet') cat[k] = el.checked;
+          else if (k === 'priceEur' || k === 'oldPriceEur') cat[k] = Number(el.value) || 0;
+          else if (k === 'bullets') cat[k] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+          else cat[k] = el.value;
+          markDirty();
+        };
+        el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', handler);
+      });
+
+      // Dropzones per category
+      sidebarBody.querySelectorAll('[data-dz-cat]').forEach(dz => {
+        const ci = Number(dz.dataset.dzCat);
+        wireDropzone(dz, async (files) => {
+          pushUndo();
+          for (const f of files) {
+            const path = await queueUploadFile(f, pr.categories[ci].id || 'art', { preserveAlphaOrAnim: false, maxDim: 1800, quality: 0.90 });
+            pr.categories[ci].images.push(path);
+          }
+          renderPriceTab(); markDirty();
+          showToast(`🖼 Добавлено артов: ${files.length}`);
+        }, 'image/*', true);
+      });
+
+      // Reorder & delete images (buttons + HTML5 drag-and-drop!)
+      sidebarBody.querySelectorAll('[data-img-l]').forEach(b => b.addEventListener('click', () => {
+        const [ci, ii] = b.dataset.imgL.split(':').map(Number);
+        const imgs = pr.categories[ci].images;
+        if (ii <= 0) return;
+        pushUndo(); [imgs[ii-1], imgs[ii]] = [imgs[ii], imgs[ii-1]]; renderPriceTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-img-r]').forEach(b => b.addEventListener('click', () => {
+        const [ci, ii] = b.dataset.imgR.split(':').map(Number);
+        const imgs = pr.categories[ci].images;
+        if (ii >= imgs.length - 1) return;
+        pushUndo(); [imgs[ii+1], imgs[ii]] = [imgs[ii], imgs[ii+1]]; renderPriceTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-img-del]').forEach(b => b.addEventListener('click', () => {
+        const [ci, ii] = b.dataset.imgDel.split(':').map(Number);
+        pushUndo(); pr.categories[ci].images.splice(ii, 1); renderPriceTab(); markDirty();
+      }));
+
+      let dragSrc = null;
+      sidebarBody.querySelectorAll('.art-tile').forEach(tile => {
+        tile.addEventListener('dragstart', e => {
+          dragSrc = { ci: Number(tile.dataset.ci), ii: Number(tile.dataset.ii) };
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        tile.addEventListener('dragover', e => {
+          if (!dragSrc || dragSrc.ci !== Number(tile.dataset.ci)) return;
+          e.preventDefault(); tile.classList.add('drag-over');
+        });
+        tile.addEventListener('dragleave', () => tile.classList.remove('drag-over'));
+        tile.addEventListener('drop', e => {
+          tile.classList.remove('drag-over');
+          if (!dragSrc) return;
+          const ci = Number(tile.dataset.ci), targetIdx = Number(tile.dataset.ii);
+          if (dragSrc.ci !== ci || dragSrc.ii === targetIdx) return;
+          e.preventDefault();
+          pushUndo();
+          const imgs = pr.categories[ci].images;
+          const [moved] = imgs.splice(dragSrc.ii, 1);
+          imgs.splice(targetIdx, 0, moved);
+          dragSrc = null;
+          renderPriceTab(); markDirty();
+        });
+      });
+
+      // Addons
+      sidebarBody.querySelectorAll('[data-ad-k]').forEach(el => {
+        el.addEventListener('input', () => {
+          const i = Number(el.dataset.i), k = el.dataset.adK;
+          pr.refAddons[i][k] = (k === 'name') ? el.value : (Number(el.value) || 0);
+          markDirty();
+        });
+      });
+      sidebarBody.querySelectorAll('[data-ad-del]').forEach(b => b.addEventListener('click', () => {
+        pushUndo(); pr.refAddons.splice(Number(b.dataset.adDel), 1); renderPriceTab(); markDirty();
+      }));
+      document.getElementById('btnAddAddon').addEventListener('click', () => {
+        pushUndo(); pr.refAddons.push({ id: 'ad_' + Date.now().toString(36), name: 'New add-on', minEur: 15, maxEur: 15, maxCount: 3 });
+        renderPriceTab(); markDirty();
+      });
+
+      // Models banner
+      wireDropzone(document.getElementById('dzModelsImg'), async (files) => {
+        pushUndo();
+        const path = await queueUploadFile(files[0], 'models', { preserveAlphaOrAnim: false, maxDim: 1200 });
+        pr.modelsBanner.image = path;
+        renderPriceTab(); markDirty();
+        showToast('🧊 Картинка 3D/2D обновлена!');
+      });
+      document.getElementById('inModTitle').addEventListener('input', e => { pr.modelsBanner.title = e.target.value; markDirty(); });
+      document.getElementById('inModText').addEventListener('input', e => { pr.modelsBanner.text = e.target.value; markDirty(); });
+    }
+
+    // ---------- 5. ORDER TAB ----------
+    function renderOrderTab() {
+      const o = DATA.order;
+      sidebarBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">💌 Страница заказа</div></div>
+          <div class="field">
+            <div class="lbl"><span>Заголовок</span></div>
+            <input type="text" id="inOrdHead" value="${esc(o.heading)}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Инструкция для заказчика</span></div>
+            <textarea id="inOrdIntro" rows="3">${esc(o.introText)}</textarea>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">📩 Куда писать (кнопки DM)</div>
+            <button class="btn btn-sm" id="btnAddDm">+ Кнопка</button>
+          </div>
+          <div class="list-stack">
+            ${(o.dmLinks || []).map((d, i) => `
+              <div class="item-card">
+                <div class="item-bar">
+                  <span class="item-tag">${esc(d.label || 'DM')}</span>
+                  <div class="item-actions">
+                    <button class="btn btn-icon" data-dm-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn btn-icon" data-dm-dn="${i}" ${i === o.dmLinks.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn btn-icon btn-danger" data-dm-del="${i}">✕</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <input type="text" data-dm-k="label" data-i="${i}" value="${esc(d.label)}" placeholder="Telegram" />
+                  <input type="text" data-dm-k="badge" data-i="${i}" value="${esc(d.badge || '')}" placeholder="Бейдж (напр. preferred)" />
+                </div>
+                <input type="text" data-dm-k="url" data-i="${i}" value="${esc(d.url)}" placeholder="https://..." />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">📋 Очередь Trello и подпись</div></div>
+          <div class="field">
+            <div class="lbl"><span>Текст кнопки Trello</span></div>
+            <input type="text" id="inTrTxt" value="${esc(o.trelloText)}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Ссылка на Trello</span></div>
+            <input type="text" id="inTrUrl" value="${esc(o.trelloUrl)}" />
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Финальная подпись</span></div>
+            <input type="text" id="inOrdClose" value="${esc(o.closingNote)}" />
+          </div>
+        </div>
+      `;
+
+      document.getElementById('inOrdHead').addEventListener('input', e => { o.heading = e.target.value; markDirty(); });
+      document.getElementById('inOrdIntro').addEventListener('input', e => { o.introText = e.target.value; markDirty(); });
+      document.getElementById('inTrTxt').addEventListener('input', e => { o.trelloText = e.target.value; markDirty(); });
+      document.getElementById('inTrUrl').addEventListener('input', e => { o.trelloUrl = e.target.value; markDirty(); });
+      document.getElementById('inOrdClose').addEventListener('input', e => { o.closingNote = e.target.value; markDirty(); });
+
+      sidebarBody.querySelectorAll('[data-dm-k]').forEach(el => el.addEventListener('input', () => {
+        o.dmLinks[Number(el.dataset.i)][el.dataset.dmK] = el.value; markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-dm-up]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.dmUp); pushUndo(); [o.dmLinks[i-1], o.dmLinks[i]] = [o.dmLinks[i], o.dmLinks[i-1]]; renderOrderTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-dm-dn]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.dmDn); pushUndo(); [o.dmLinks[i+1], o.dmLinks[i]] = [o.dmLinks[i], o.dmLinks[i+1]]; renderOrderTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-dm-del]').forEach(b => b.addEventListener('click', () => {
+        pushUndo(); o.dmLinks.splice(Number(b.dataset.dmDel), 1); renderOrderTab(); markDirty();
+      }));
+      document.getElementById('btnAddDm').addEventListener('click', () => {
+        pushUndo(); o.dmLinks.push({ label: 'Discord', badge: '', url: 'https://' }); renderOrderTab(); markDirty();
+      });
+    }
+
+    // ---------- 6. PUBLISH TAB ----------
+    function loadGhConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_GH) || '{}');
+        return {
+          repo: saved.repo || 'inqsiq/ihsadih-site',
+          branch: saved.branch || 'main',
+          token: saved.token || ''
+        };
+      } catch (_) {
+        return { repo: 'inqsiq/ihsadih-site', branch: 'main', token: '' };
+      }
+    }
+    function saveGhConfig(cfg) {
+      try { localStorage.setItem(LS_GH, JSON.stringify(cfg)); } catch (_) {}
+    }
+
+    function renderPublishTab() {
+      const cfg = loadGhConfig();
+      const pendingCount = PENDING_FILES.size;
+
+      sidebarBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">☁️ Публикация в 1 клик (GitHub)</div></div>
+          <p class="hint-text">Настраивается 1 раз. Токен хранится <strong>только в твоём браузере</strong> и используется для сохранения правок прямо на живой сайт.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <div class="lbl"><span>Репозиторий</span></div>
+              <input type="text" class="mono-in" id="ghRepo" value="${esc(cfg.repo)}" placeholder="inqsiq/ihsadih-site" />
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Ветка</span></div>
+              <input type="text" class="mono-in" id="ghBranch" value="${esc(cfg.branch)}" placeholder="main" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="lbl"><span>GitHub Token (ключ доступа)</span></div>
+            <div style="display:flex; gap:6px;">
+              <input type="password" class="mono-in" id="ghToken" value="${esc(cfg.token)}" placeholder="github_pat_..." />
+              <button class="btn btn-icon" id="btnToggleTok" title="Показать / скрыть">👁</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="btnTestGh" style="flex:1">🔌 Проверить</button>
+            <button class="btn btn-primary" id="btnPublishNow" style="flex:1.4">☁️ Опубликовать${pendingCount ? ` (+${pendingCount} фото)` : ''}</button>
+          </div>
+
+          <div class="pub-log" id="pubLog"></div>
+
+          <details class="guide-box">
+            <summary>Как получить ключ за 1 минуту (1 раз и навсегда)</summary>
+            <ol>
+              <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>.</li>
+              <li>Назови ключ <code>IhSadih Studio</code>, срок — <code>No expiration</code> или <code>1 year</code>.</li>
+              <li>В <b>Repository access</b> выбери <code>Only select repositories</code> → <code>ihsadih-site</code>.</li>
+              <li>В <b>Permissions → Repository permissions → Contents</b> выбери <code>Read and write</code>.</li>
+              <li>Нажми <b>Generate token</b>, скопируй ключ и вставь в поле выше — готово!</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">💾 Бэкап и оффлайн-файлы</div></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn" id="btnDlJson">⬇ Скачать JSON</button>
+            <button class="btn" id="btnImpJson">⬆ Загрузить JSON</button>
+          </div>
+          <button class="btn btn-danger" id="btnResetLive">↺ Сбросить черновик к живому сайту</button>
+        </div>
+      `;
+
+      const saveInputs = () => saveGhConfig({
+        repo: document.getElementById('ghRepo').value.trim() || 'inqsiq/ihsadih-site',
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        token: document.getElementById('ghToken').value.trim()
+      });
+      ['ghRepo', 'ghBranch', 'ghToken'].forEach(id => document.getElementById(id).addEventListener('input', saveInputs));
+
+      document.getElementById('btnToggleTok').addEventListener('click', () => {
+        const inp = document.getElementById('ghToken');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btnTestGh').addEventListener('click', testGitHubConnection);
+      document.getElementById('btnPublishNow').addEventListener('click', publishToGitHub);
+      document.getElementById('btnDlJson').addEventListener('click', exportJson);
+      document.getElementById('btnImpJson').addEventListener('click', () => document.getElementById('hiddenImportInput').click());
+      document.getElementById('btnResetLive').addEventListener('click', () => {
+        if (!confirm('Сбросить все несохранённые правки и вернуть текущую версию сайта?')) return;
+        pushUndo();
+        DATA = structuredClone(LIVE_SNAPSHOT);
+        PENDING_FILES.clear();
+        try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
+        markClean('Сброшено');
+        renderSidebar();
+        sendPreview();
+        showToast('↺ Черновик сброшен');
+      });
+    }
+
+    // ================= GITHUB CONTENTS API PUBLISH =================
+    function logPub(msg, clear = false) {
+      let el = document.getElementById('pubLog');
+      if (!el) return;
+      el.classList.add('show');
+      if (clear) el.textContent = '';
+      el.textContent += (el.textContent ? '\n' : '') + msg;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function ghPutFile({ repo, branch, token, path, contentBase64, message }) {
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+      };
+
+      // Check existing SHA (needed for updates)
+      let sha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      } else if (getRes.status !== 404) {
+        const err = await getRes.json().catch(() => ({}));
+        throw new Error(`Ошибка чтения ${path}: ${err.message || getRes.status}`);
+      }
+
+      const body = { message, content: contentBase64, branch };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(`Ошибка записи ${path}: ${err.message || putRes.status}`);
+      }
+      return await putRes.json();
+    }
+
+    async function testGitHubConnection() {
+      const cfg = loadGhConfig();
+      if (!cfg.token) { showToast('Сначала вставь GitHub Token'); return; }
+      logPub('⏳ Проверяю доступ к ' + cfg.repo + '...', true);
+      try {
+        const res = await fetch(`https://api.github.com/repos/${cfg.repo}`, {
+          headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          throw new Error(e.message || `HTTP ${res.status}`);
+        }
+        const info = await res.json();
+        const canPush = info.permissions?.push;
+        logPub(canPush
+          ? `✅ Подключено к ${info.full_name}! Права на публикацию подтверждены.`
+          : `⚠️ Репозиторий найден, но у токена нет права Contents: Read & Write.`
+        );
+      } catch (err) {
+        logPub('❌ ' + err.message);
+      }
+    }
+
+    async function publishToGitHub() {
+      const cfg = loadGhConfig();
+      if (!cfg.token) {
+        switchSidebar('publish');
+        showToast('Вставь GitHub Token во вкладке «Публ.» (нужно 1 раз)');
+        return;
+      }
+      if (ACTIVE_SEC !== 'publish') switchSidebar('publish');
+
+      const btnTop = document.getElementById('btnPublishTop');
+      const btnNow = document.getElementById('btnPublishNow');
+      btnTop.disabled = true;
+      if (btnNow) btnNow.disabled = true;
+      btnTop.textContent = '⏳ Публикую...';
+
+      try {
+        logPub(`🚀 Публикация в ${cfg.repo} (${cfg.branch})...`, true);
+
+        // Find which pending files are actually still referenced in DATA
+        const jsonStr = JSON.stringify(DATA);
+        const toUpload = [];
+        for (const [path, fileObj] of PENDING_FILES.entries()) {
+          if (jsonStr.includes(path)) toUpload.push([path, fileObj]);
+        }
+
+        let uploaded = 0;
+        for (const [path, fileObj] of toUpload) {
+          uploaded++;
+          logPub(`🖼 [${uploaded}/${toUpload.length}] Загружаю ${fileObj.name || path}...`);
+          await ghPutFile({
+            repo: cfg.repo,
+            branch: cfg.branch,
+            token: cfg.token,
+            path,
+            contentBase64: fileObj.base64,
+            message: `studio: upload ${path.split('/').pop()}`
+          });
+        }
+
+        logPub('📝 Сохраняю site-data.json...');
+        const prettyJson = JSON.stringify(DATA, null, 2) + '\n';
+        await ghPutFile({
+          repo: cfg.repo,
+          branch: cfg.branch,
+          token: cfg.token,
+          path: 'site-data.json',
+          contentBase64: utf8ToBase64(prettyJson),
+          message: 'studio: update site-data.json'
+        });
+
+        PENDING_FILES.clear();
+        LIVE_SNAPSHOT = structuredClone(DATA);
+        try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
+        markClean('Опубликовано ✓');
+        logPub('✅ Готово! GitHub Pages обновит живой сайт через ~30–60 секунд.');
+        showToast('✅ Сайт опубликован!');
+      } catch (err) {
+        logPub('❌ Ошибка: ' + err.message);
+        showToast('❌ Ошибка публикации — см. лог');
+      } finally {
+        btnTop.disabled = false;
+        btnTop.textContent = '☁️ Опубликовать';
+        if (btnNow) btnNow.disabled = false;
+      }
+    }
+
+    // ================= JSON EXPORT / IMPORT =================
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(DATA, null, 2) + '\n'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'site-data.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('💾 site-data.json скачан');
+    }
+
+    document.getElementById('hiddenImportInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed.design || !parsed.home || !parsed.price) throw new Error('Неверный формат site-data.json');
+        pushUndo();
+        DATA = parsed;
+        renderSidebar();
+        markDirty();
+        showToast('📂 Настройки импортированы!');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    // ================= NAVIGATION & DEVICE SWITCHER =================
+    function switchSidebar(sec) {
+      ACTIVE_SEC = sec;
+      document.querySelectorAll('#sidebarTabs .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+      renderSidebar();
+      if (['home', 'tos', 'price', 'order'].includes(sec)) {
+        sendPreview(sec);
+      }
+    }
+
+    document.querySelectorAll('#sidebarTabs .nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchSidebar(btn.dataset.sec));
+    });
+
+    document.querySelectorAll('#previewTabs .ptab').forEach(btn => {
+      btn.addEventListener('click', () => sendPreview(btn.dataset.ptab));
+    });
+
+    const previewStage = document.getElementById('previewStage');
+    const previewMeta = document.getElementById('previewMeta');
+    document.querySelectorAll('#deviceSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#deviceSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const dev = btn.dataset.device;
+        if (dev === 'desktop') {
+          previewStage.classList.remove('framed');
+          frame.style.width = '100%';
+          previewMeta.textContent = 'Live Preview · Desktop 100%';
+        } else if (dev === 'tablet') {
+          previewStage.classList.add('framed');
+          frame.style.width = '768px';
+          previewMeta.textContent = 'Live Preview · Tablet 768px';
+        } else {
+          previewStage.classList.add('framed');
+          frame.style.width = '390px';
+          previewMeta.textContent = 'Live Preview · Mobile 390px';
+        }
+      });
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', undo);
+    document.getElementById('btnExportJson').addEventListener('click', exportJson);
+    document.getElementById('btnPublishTop').addEventListener('click', publishToGitHub);
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        e.preventDefault(); undo();
+      }
+    });
+
+    window.addEventListener('beforeunload', e => {
+      if (PENDING_FILES.size > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    frame.addEventListener('load', () => sendPreview(PREVIEW_TAB));
+
+    // ================= BOOT =================
+    (async function boot() {
+      try {
+        const res = await fetch('site-data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          DATA = await res.json();
+          LIVE_SNAPSHOT = structuredClone(DATA);
+        }
+      } catch (_) {}
+
+      // Offer restoring unsaved local draft if present and different from live
+      try {
+        const rawDraft = localStorage.getItem(LS_DRAFT);
+        if (rawDraft && rawDraft !== JSON.stringify(LIVE_SNAPSHOT)) {
+          DATA = JSON.parse(rawDraft);
+          syncPill.classList.add('dirty');
+          syncText.textContent = 'Черновик восстановлен';
+          IS_DIRTY = true;
+        } else {
+          markClean('Синхронизировано');
+        }
+      } catch (_) {
+        markClean('Готово');
+      }
+
+      if (DATA.price?.categories?.length) OPEN_CAT_ID = DATA.price.categories[0].id;
+      renderSidebar();
+      sendPreview('home');
+    })();
+  </script>
+</body>
+</html>
