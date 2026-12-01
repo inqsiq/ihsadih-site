@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>IhSadih Studio — Визуальный редактор сайта</title>
-  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="icon" type="image/png" href="assets/images/gallery06/3ce2a54c.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -324,7 +324,7 @@
       cursor: grab;
     }
     .art-tile.drag-over { border-color: var(--green); box-shadow: 0 0 0 2px rgba(46,235,140,0.4); }
-    .art-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .art-tile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
     .art-tile-overlay {
       position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(0,0,0,0.78), transparent 55%);
@@ -333,6 +333,9 @@
       padding: 5px; gap: 3px;
     }
     .art-tile:hover .art-tile-overlay { opacity: 1; }
+    @media (hover: none) {
+      .art-tile-overlay { opacity: 1; }
+    }
     .mini-act {
       width: 22px; height: 22px; border-radius: 6px;
       border: 1px solid rgba(255,255,255,0.2); background: rgba(14,14,20,0.86);
@@ -414,12 +417,19 @@
       transition: padding 0.22s ease;
     }
     .preview-stage.framed { padding: 18px; }
+    .frame-scaler {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
     #previewFrame {
+      display: block;
       width: 100%; height: 100%;
       border: none; background: #08080a;
-      transition: width 0.25s cubic-bezier(0.22,1,0.36,1), border-radius 0.25s ease, box-shadow 0.25s ease;
+      transform-origin: 0 0;
+      transition: border-radius 0.22s ease, box-shadow 0.22s ease;
     }
-    .preview-stage.framed #previewFrame {
+    .preview-stage.framed .frame-scaler {
       border-radius: 18px;
       border: 1px solid rgba(255,255,255,0.14);
       box-shadow: 0 24px 70px rgba(0,0,0,0.72);
@@ -467,17 +477,19 @@
 
     <div class="tb-center">
       <div class="seg" id="deviceSeg">
-        <button class="active" data-device="desktop" title="Полный экран">🖥 ПК</button>
-        <button data-device="tablet" title="Планшет 768px">📱 Планшет</button>
-        <button data-device="mobile" title="Телефон 390px">📲 Телефон</button>
+        <button type="button" class="active" data-device="desktop" title="Полный экран">🖥 ПК</button>
+        <button type="button" data-device="tablet" title="Планшет 768px">📱 Планшет</button>
+        <button type="button" data-device="mobile" title="Телефон 390px">📲 Телефон</button>
       </div>
     </div>
 
     <div class="tb-right">
-      <button class="btn" id="btnUndo" disabled title="Отменить последнее изменение (Ctrl+Z)">↩ Отменить</button>
-      <a class="btn" href="index.html" target="_blank" rel="noopener" title="Открыть живой сайт">👁 Сайт</a>
-      <button class="btn" id="btnExportJson" title="Скачать site-data.json на ПК">💾 JSON</button>
-      <button class="btn btn-primary" id="btnPublishTop">☁️ Опубликовать</button>
+      <button type="button" class="btn btn-icon" id="btnUndo" disabled title="Отменить последнее изменение (Ctrl+Z)">↩</button>
+      <button type="button" class="btn btn-icon" id="btnRedo" disabled title="Повторить изменение (Ctrl+Y)">↪</button>
+      <a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" title="Открыть превью с несохранёнными правками">👁 Предпросмотр</a>
+      <a class="btn" href="index.html" target="_blank" rel="noopener" title="Открыть опубликованный живой сайт">🌐 Сайт</a>
+      <button type="button" class="btn" id="btnExportJson" title="Скачать site-data.json на ПК">💾 JSON</button>
+      <button type="button" class="btn btn-primary" id="btnPublishTop">☁️ Опубликовать</button>
     </div>
   </header>
 
@@ -486,12 +498,12 @@
     <!-- LEFT SIDEBAR -->
     <aside class="sidebar">
       <nav class="nav-tabs" id="sidebarTabs">
-        <button class="nav-tab active" data-sec="design"><span class="ic">🎨</span><span>Дизайн</span></button>
-        <button class="nav-tab" data-sec="home"><span class="ic">🏠</span><span>Home</span></button>
-        <button class="nav-tab" data-sec="tos"><span class="ic">📜</span><span>ToS</span></button>
-        <button class="nav-tab" data-sec="price"><span class="ic">💰</span><span>Price</span></button>
-        <button class="nav-tab" data-sec="order"><span class="ic">💌</span><span>Order</span></button>
-        <button class="nav-tab" data-sec="publish"><span class="ic">☁️</span><span>Публ.</span></button>
+        <button type="button" class="nav-tab active" data-sec="design"><span class="ic">🎨</span><span>Дизайн</span></button>
+        <button type="button" class="nav-tab" data-sec="home"><span class="ic">🏠</span><span>Home</span></button>
+        <button type="button" class="nav-tab" data-sec="tos"><span class="ic">📜</span><span>ToS</span></button>
+        <button type="button" class="nav-tab" data-sec="price"><span class="ic">💰</span><span>Price</span></button>
+        <button type="button" class="nav-tab" data-sec="order"><span class="ic">💌</span><span>Order</span></button>
+        <button type="button" class="nav-tab" data-sec="publish"><span class="ic">☁️</span><span>Публ.</span></button>
       </nav>
       <div class="sidebar-body" id="sidebarBody"></div>
     </aside>
@@ -500,15 +512,17 @@
     <section class="preview-pane">
       <div class="preview-bar">
         <div class="preview-tabs" id="previewTabs">
-          <button class="ptab active" data-ptab="home">Home</button>
-          <button class="ptab" data-ptab="tos">ToS</button>
-          <button class="ptab" data-ptab="price">Price</button>
-          <button class="ptab" data-ptab="order">Commission Me</button>
+          <button type="button" class="ptab active" data-ptab="home">Home</button>
+          <button type="button" class="ptab" data-ptab="tos">ToS</button>
+          <button type="button" class="ptab" data-ptab="price">Price</button>
+          <button type="button" class="ptab" data-ptab="order">Commission Me</button>
         </div>
-        <div class="preview-meta" id="previewMeta">Live Preview · Desktop 100%</div>
+        <div class="preview-meta" id="previewMeta">Live Preview · Desktop</div>
       </div>
       <div class="preview-stage" id="previewStage">
-        <iframe id="previewFrame" src="index.html" title="Live site preview"></iframe>
+        <div class="frame-scaler" id="frameScaler">
+          <iframe id="previewFrame" title="Live site preview"></iframe>
+        </div>
       </div>
     </section>
   </div>
@@ -519,7 +533,7 @@
   <script>
     // ================= FALLBACK DATA (synced with site-data.json) =================
     const FALLBACK_DATA = {
-      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 18, bgMode: 'web', customBgImage: '', customBgOpacity: 0.55, customBgBlur: 0, borderRadius: 16 },
+      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 10, bgMode: 'web', customBgImage: '', customBgOpacity: 0.6, customBgBlur: 0, borderRadius: 16 },
       status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
       home: {
         mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
@@ -611,10 +625,14 @@
     let DATA = structuredClone(FALLBACK_DATA);
     let LIVE_SNAPSHOT = structuredClone(FALLBACK_DATA);
     let UNDO_STACK = [];
+    let REDO_STACK = [];
     let ACTIVE_SEC = 'design';
     let PREVIEW_TAB = 'home';
+    let ACTIVE_DEVICE = 'desktop';
     let OPEN_CAT_ID = 'illustration';
     let IS_DIRTY = false;
+    let sessionBase = null;
+    let sessionPushed = false;
 
     // Pending binary files to upload on GitHub Publish:
     // key = virtual path (e.g. "assets/images/uploads/art_1234.jpg")
@@ -625,10 +643,57 @@
     const DATAURL_TO_PATH = new Map();
 
     const frame = document.getElementById('previewFrame');
+    const frameScaler = document.getElementById('frameScaler');
     const sidebarBody = document.getElementById('sidebarBody');
     const syncPill = document.getElementById('syncPill');
     const syncText = document.getElementById('syncText');
     const btnUndo = document.getElementById('btnUndo');
+    const btnRedo = document.getElementById('btnRedo');
+
+    function normalizeData(raw) {
+      const r = raw && typeof raw === 'object' ? raw : {};
+      const fb = FALLBACK_DATA;
+      const pr = r.price && typeof r.price === 'object' ? r.price : {};
+      return {
+        design: { ...fb.design, ...(r.design || {}) },
+        status: { ...fb.status, ...(r.status || {}) },
+        home: {
+          ...fb.home,
+          ...(r.home || {}),
+          supportLinks: Array.isArray(r.home?.supportLinks) ? r.home.supportLinks : structuredClone(fb.home.supportLinks),
+          socials: Array.isArray(r.home?.socials) ? r.home.socials : structuredClone(fb.home.socials),
+          ychLinks: Array.isArray(r.home?.ychLinks) ? r.home.ychLinks : structuredClone(fb.home.ychLinks)
+        },
+        tos: {
+          ...fb.tos,
+          ...(r.tos || {}),
+          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns)
+        },
+        price: {
+          ...fb.price,
+          ...pr,
+          categories: Array.isArray(pr.categories) ? pr.categories : structuredClone(fb.price.categories),
+          refAddons: Array.isArray(pr.refAddons) ? pr.refAddons : structuredClone(fb.price.refAddons),
+          modelsBanner: { ...fb.price.modelsBanner, ...(pr.modelsBanner || {}) }
+        },
+        order: {
+          ...fb.order,
+          ...(r.order || {}),
+          dmLinks: Array.isArray(r.order?.dmLinks) ? r.order.dmLinks : structuredClone(fb.order.dmLinks)
+        }
+      };
+    }
+
+    function cleanDataForSave(srcData) {
+      const d = structuredClone(normalizeData(srcData));
+      (d.tos.columns || []).forEach(col => {
+        col.items = (col.items || []).map(s => String(s).trim()).filter(Boolean);
+      });
+      (d.price.categories || []).forEach(cat => {
+        cat.bullets = (cat.bullets || []).map(s => String(s).trim()).filter(Boolean);
+      });
+      return d;
+    }
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -643,9 +708,76 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    // ================= PREVIEW SYNC & UNDO =================
+    // ================= INDEXEDDB FOR PERSISTENT UPLOADS =================
+    function openStudioDb() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open('ihsadih_studio_db', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'path' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    async function idbPutFile(path, obj) {
+      const db = await openStudioDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('files', 'readwrite');
+          tx.objectStore('files').put({ path, ...obj });
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); resolve(); };
+        } catch (_) { db.close(); resolve(); }
+      });
+    }
+
+    async function idbGetAllFiles() {
+      const db = await openStudioDb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('files', 'readonly');
+          const req = tx.objectStore('files').getAll();
+          req.onsuccess = () => { const res = req.result || []; db.close(); resolve(res); };
+          req.onerror = () => { db.close(); resolve([]); };
+        } catch (_) { db.close(); resolve([]); }
+      });
+    }
+
+    async function idbDeleteFile(path) {
+      const db = await openStudioDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('files', 'readwrite');
+          tx.objectStore('files').delete(path);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); resolve(); };
+        } catch (_) { db.close(); resolve(); }
+      });
+    }
+
+    async function idbClearFiles() {
+      const db = await openStudioDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('files', 'readwrite');
+          tx.objectStore('files').clear();
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); resolve(); };
+        } catch (_) { db.close(); resolve(); }
+      });
+    }
+
+    // ================= PREVIEW SYNC & UNDO / REDO =================
     function buildPreviewData() {
-      // Replace any repo path that exists in PENDING_FILES with its live dataUrl so preview renders 0ms
       const clone = structuredClone(DATA);
       const resolveSrc = (src) => {
         if (!src) return src;
@@ -677,19 +809,41 @@
       frame.contentWindow.postMessage(msg, '*');
     }
 
-    function pushUndo() {
-      UNDO_STACK.push(JSON.stringify(DATA));
-      if (UNDO_STACK.length > 35) UNDO_STACK.shift();
+    function updateHistoryButtons() {
       btnUndo.disabled = UNDO_STACK.length === 0;
+      btnRedo.disabled = REDO_STACK.length === 0;
+    }
+
+    function pushUndo() {
+      const snap = JSON.stringify(DATA);
+      if (UNDO_STACK[UNDO_STACK.length - 1] !== snap) {
+        UNDO_STACK.push(snap);
+        if (UNDO_STACK.length > 40) UNDO_STACK.shift();
+      }
+      REDO_STACK = [];
+      sessionBase = null;
+      sessionPushed = false;
+      updateHistoryButtons();
     }
 
     function markDirty() {
+      if (sessionBase && !sessionPushed) {
+        const curSnap = JSON.stringify(DATA);
+        if (curSnap !== sessionBase) {
+          if (UNDO_STACK[UNDO_STACK.length - 1] !== sessionBase) {
+            UNDO_STACK.push(sessionBase);
+            if (UNDO_STACK.length > 40) UNDO_STACK.shift();
+          }
+          REDO_STACK = [];
+          sessionPushed = true;
+          updateHistoryButtons();
+        }
+      }
       IS_DIRTY = true;
       syncPill.classList.add('dirty');
       const fCount = PENDING_FILES.size;
       syncText.textContent = fCount ? `Изменено (+${fCount} фото)` : 'Есть правки';
       try {
-        // Save text draft (if no giant base64 strings inside DATA, it's tiny!)
         localStorage.setItem(LS_DRAFT, JSON.stringify(DATA));
       } catch (_) {}
       sendPreview();
@@ -703,13 +857,43 @@
 
     function undo() {
       if (!UNDO_STACK.length) return;
+      REDO_STACK.push(JSON.stringify(DATA));
       const prev = UNDO_STACK.pop();
-      DATA = JSON.parse(prev);
-      btnUndo.disabled = UNDO_STACK.length === 0;
+      DATA = normalizeData(JSON.parse(prev));
+      sessionBase = null;
+      sessionPushed = false;
+      updateHistoryButtons();
       renderSidebar();
       markDirty();
       showToast('↩ Изменение отменено');
     }
+
+    function redo() {
+      if (!REDO_STACK.length) return;
+      UNDO_STACK.push(JSON.stringify(DATA));
+      const next = REDO_STACK.pop();
+      DATA = normalizeData(JSON.parse(next));
+      sessionBase = null;
+      sessionPushed = false;
+      updateHistoryButtons();
+      renderSidebar();
+      markDirty();
+      showToast('↪ Изменение возвращено');
+    }
+
+    // Delegated session snapshot capture so sliders, colors, typing, numbers, selects & checkboxes support Undo/Redo cleanly
+    sidebarBody.addEventListener('pointerdown', e => {
+      if (e.target.matches('input[type="range"], input[type="color"]')) {
+        sessionBase = JSON.stringify(DATA);
+        sessionPushed = false;
+      }
+    });
+    sidebarBody.addEventListener('focusin', e => {
+      if (e.target.matches('input:not([type="range"]):not([type="file"]), textarea, select')) {
+        sessionBase = JSON.stringify(DATA);
+        sessionPushed = false;
+      }
+    });
 
     // ================= IMAGE DROP / OPTIMIZE ENGINE =================
     function processImageFile(file, { preserveAlphaOrAnim = false, maxDim = 1800, quality = 0.90 } = {}) {
@@ -720,7 +904,6 @@
         reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
         reader.onload = () => {
           const rawDataUrl = reader.result;
-          // Preserve animated GIFs or transparent PNGs (like mascot / custom BG) directly
           if (isGif || (preserveAlphaOrAnim && isPng)) {
             const ext = isGif ? 'gif' : 'png';
             const base64 = rawDataUrl.split(',')[1];
@@ -754,9 +937,15 @@
       const processed = await processImageFile(file, opts);
       const stamp = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
       const path = `assets/images/uploads/${prefix}_${stamp}.${processed.ext}`;
-      PENDING_FILES.set(path, { base64: processed.base64, dataUrl: processed.dataUrl, name: file.name });
+      const fileObj = { base64: processed.base64, dataUrl: processed.dataUrl, name: file.name };
+      PENDING_FILES.set(path, fileObj);
       DATAURL_TO_PATH.set(processed.dataUrl, path);
+      await idbPutFile(path, fileObj);
       return path;
+    }
+
+    function isImageFile(f) {
+      return (f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i.test(f.name || '');
     }
 
     function wireDropzone(el, onFiles, accept = 'image/*', multiple = false) {
@@ -765,20 +954,29 @@
       inp.style.display = 'none';
       el.appendChild(inp);
 
+      const handleSafe = async (list) => {
+        try {
+          await onFiles(list);
+        } catch (err) {
+          showToast('❌ ' + (err?.message || 'Ошибка загрузки файла'));
+        }
+      };
+
       el.addEventListener('click', (e) => {
         if (e.target === inp) return;
         inp.click();
       });
       inp.addEventListener('change', () => {
-        if (inp.files && inp.files.length) onFiles(Array.from(inp.files));
+        if (inp.files && inp.files.length) handleSafe(Array.from(inp.files));
         inp.value = '';
       });
       el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('dragover'); });
       el.addEventListener('dragleave', () => el.classList.remove('dragover'));
       el.addEventListener('drop', e => {
         e.preventDefault(); el.classList.remove('dragover');
-        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
-        if (files.length) onFiles(multiple ? files : [files[0]]);
+        const files = Array.from(e.dataTransfer.files || []).filter(isImageFile);
+        if (files.length) handleSafe(multiple ? files : [files[0]]);
+        else if (e.dataTransfer.files?.length) showToast('❌ Поддерживаются только картинки и GIF');
       });
     }
 
@@ -801,12 +999,13 @@
     // ---------- 1. DESIGN TAB ----------
     function renderDesignTab() {
       const d = DATA.design;
+      const showBgTuning = !!(d.customBgImage || d.bgMode === 'gif' || d.bgMode === 'both');
       sidebarBody.innerHTML = `
         <div class="sec">
           <div class="sec-head"><div class="sec-title">✨ Готовые цветовые темы</div></div>
           <div class="presets">
             ${THEME_PRESETS.map((p, i) => `
-              <button class="preset-chip" data-preset="${i}">
+              <button type="button" class="preset-chip" data-preset="${i}">
                 <span class="preset-dot" style="background:${p.accent}"></span>
                 <span>${p.name}</span>
               </button>
@@ -836,16 +1035,16 @@
             <div class="lbl"><span>Непрозрачность окна (фон сквозь окно)</span><span class="val" id="vOp">${Math.round((d.windowOpacity ?? 0.86) * 100)}%</span></div>
             <input type="range" id="rOp" min="0" max="1" step="0.02" value="${d.windowOpacity ?? 0.86}" />
             <div class="presets" style="margin-top:4px;">
-              <button class="preset-chip" data-op="0.25">Стекло 25%</button>
-              <button class="preset-chip" data-op="0.55">Полупрозр. 55%</button>
-              <button class="preset-chip" data-op="0.86">Стандарт 86%</button>
-              <button class="preset-chip" data-op="1">Плотное 100%</button>
+              <button type="button" class="preset-chip" data-op="0.25">Стекло 25%</button>
+              <button type="button" class="preset-chip" data-op="0.55">Полупрозр. 55%</button>
+              <button type="button" class="preset-chip" data-op="0.86">Стандарт 86%</button>
+              <button type="button" class="preset-chip" data-op="1">Плотное 100%</button>
             </div>
           </div>
           <div class="field">
-            <div class="lbl"><span>Размытие за окном (Blur)</span><span class="val" id="vBlur">${d.windowBlur ?? 18}px</span></div>
-            <input type="range" id="rBlur" min="0" max="36" step="1" value="${d.windowBlur ?? 18}" />
-            <p class="hint-text">0px — заднюю картинку видно идеально чётко; 18–30px — эффект матового стекла.</p>
+            <div class="lbl"><span>Размытие за окном (Blur)</span><span class="val" id="vBlur">${d.windowBlur ?? 10}px</span></div>
+            <input type="range" id="rBlur" min="0" max="36" step="1" value="${d.windowBlur ?? 10}" />
+            <p class="hint-text">0px — заднюю картинку видно идеально чётко; 10–24px — эффект матового стекла.</p>
           </div>
           <div class="field">
             <div class="lbl"><span>Скругление углов</span><span class="val" id="vRad">${d.borderRadius ?? 16}px</span></div>
@@ -870,31 +1069,35 @@
         </div>
 
         <div class="sec">
-          <div class="sec-head"><div class="sec-title">🕸 Фоновая анимация</div></div>
-          <div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
-            <button class="${d.bgMode === 'web' ? 'active' : ''}" data-bgmode="web">🕸 Паутина</button>
-            <button class="${d.bgMode === 'gif' ? 'active' : ''}" data-bgmode="gif">🎞 Своя GIF</button>
-            <button class="${d.bgMode === 'solid' ? 'active' : ''}" data-bgmode="solid">⬛ Чистый</button>
+          <div class="sec-head"><div class="sec-title">🕸 Фоновая анимация и картинка</div></div>
+          <div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+            <button type="button" class="${d.bgMode === 'web' ? 'active' : ''}" data-bgmode="web">🕸 Паутина</button>
+            <button type="button" class="${d.bgMode === 'gif' ? 'active' : ''}" data-bgmode="gif">🎞 Своя GIF</button>
+            <button type="button" class="${d.bgMode === 'both' ? 'active' : ''}" data-bgmode="both">✨ GIF + Паутина</button>
+            <button type="button" class="${d.bgMode === 'solid' ? 'active' : ''}" data-bgmode="solid">⬛ Чистый</button>
           </div>
-          ${d.bgMode === 'gif' ? `
-            <div class="dropzone" id="dzCustomBg">
+          <div class="thumb-preview-row">
+            ${d.customBgImage ? `<img class="thumb-sq" src="${esc(getDisplaySrc(d.customBgImage))}" alt="BG" />` : ''}
+            <div class="dropzone" id="dzCustomBg" style="flex:1; padding:10px;">
               <strong>Перетащи GIF / картинку на фон</strong>
               <span>Анимация GIF полностью сохранится</span>
             </div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Или прямая ссылка / путь фона</span></div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="dBgGifUrl" value="${esc(d.customBgImage)}" placeholder="assets/images/... или https://..." />
+              ${d.customBgImage ? `<button type="button" class="btn btn-sm btn-danger" id="btnClearBgGif" title="Очистить фон">✕</button>` : ''}
+            </div>
+          </div>
+          ${showBgTuning ? `
             <div class="field">
-              <div class="lbl"><span>Яркость фоновой картинки</span><span class="val" id="vBgOp">${Math.round((d.customBgOpacity ?? 0.55) * 100)}%</span></div>
-              <input type="range" id="rBgOp" min="0.1" max="1" step="0.02" value="${d.customBgOpacity ?? 0.55}" />
+              <div class="lbl"><span>Яркость фоновой картинки</span><span class="val" id="vBgOp">${Math.round((d.customBgOpacity ?? 0.6) * 100)}%</span></div>
+              <input type="range" id="rBgOp" min="0.1" max="1" step="0.02" value="${d.customBgOpacity ?? 0.6}" />
             </div>
             <div class="field">
               <div class="lbl"><span>Размытие самого фона</span><span class="val" id="vBgBlur">${d.customBgBlur ?? 0}px</span></div>
               <input type="range" id="rBgBlur" min="0" max="12" step="0.5" value="${d.customBgBlur ?? 0}" />
-            </div>
-            <div class="field">
-              <div class="lbl"><span>Или прямая ссылка / путь</span></div>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="dBgGifUrl" value="${esc(d.customBgImage)}" placeholder="assets/images/... или https://..." />
-                ${d.customBgImage ? `<button class="btn btn-sm btn-danger" id="btnClearBgGif">✕</button>` : ''}
-              </div>
             </div>
           ` : `<p class="hint-text">Интерактивная паутина реагирует на мышку и автоматически подстраивается под твой акцентный цвет.</p>`}
         </div>
@@ -912,7 +1115,6 @@
       const bindColor = (pickId, hexId, key) => {
         const pick = document.getElementById(pickId), hex = document.getElementById(hexId);
         pick.addEventListener('input', () => { d[key] = pick.value; hex.value = pick.value; markDirty(); });
-        pick.addEventListener('change', () => pushUndo());
         hex.addEventListener('input', () => {
           if (/^#[0-9a-f]{6}$/i.test(hex.value.trim())) {
             d[key] = hex.value.trim(); pick.value = d[key]; markDirty();
@@ -924,7 +1126,7 @@
 
       const bindRange = (id, outId, key, fmt) => {
         const el = document.getElementById(id), out = document.getElementById(outId);
-        el.addEventListener('pointerdown', () => pushUndo(), { once: false });
+        if (!el || !out) return;
         el.addEventListener('input', () => {
           d[key] = Number(el.value);
           out.textContent = fmt(d[key]);
@@ -937,6 +1139,8 @@
       bindRange('rOp', 'vOp', 'windowOpacity', v => Math.round(v * 100) + '%');
       bindRange('rBlur', 'vBlur', 'windowBlur', v => v + 'px');
       bindRange('rRad', 'vRad', 'borderRadius', v => v + 'px');
+      bindRange('rBgOp', 'vBgOp', 'customBgOpacity', v => Math.round(v * 100) + '%');
+      bindRange('rBgBlur', 'vBgBlur', 'customBgBlur', v => v + 'px');
 
       sidebarBody.querySelectorAll('[data-op]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -962,15 +1166,25 @@
           pushUndo();
           const path = await queueUploadFile(files[0], 'bg', { preserveAlphaOrAnim: true, maxDim: 1920 });
           d.customBgImage = path;
+          if (d.bgMode === 'web') d.bgMode = 'both';
+          else if (d.bgMode === 'solid') d.bgMode = 'gif';
           renderDesignTab(); markDirty();
           showToast('🎞 Фон загружен в превью!');
         });
-        bindRange('rBgOp', 'vBgOp', 'customBgOpacity', v => Math.round(v * 100) + '%');
-        bindRange('rBgBlur', 'vBgBlur', 'customBgBlur', v => v + 'px');
-        document.getElementById('dBgGifUrl').addEventListener('input', e => { d.customBgImage = e.target.value; markDirty(); });
-        const clearBtn = document.getElementById('btnClearBgGif');
-        if (clearBtn) clearBtn.addEventListener('click', () => { pushUndo(); d.customBgImage = ''; renderDesignTab(); markDirty(); });
       }
+      document.getElementById('dBgGifUrl')?.addEventListener('input', e => {
+        d.customBgImage = e.target.value;
+        if (d.customBgImage.trim() && (d.bgMode === 'web' || d.bgMode === 'solid')) {
+          d.bgMode = d.bgMode === 'web' ? 'both' : 'gif';
+        }
+        markDirty();
+      });
+      document.getElementById('btnClearBgGif')?.addEventListener('click', () => {
+        pushUndo();
+        d.customBgImage = '';
+        if (d.bgMode === 'gif' || d.bgMode === 'both') d.bgMode = 'web';
+        renderDesignTab(); markDirty();
+      });
     }
 
     // ---------- 2. HOME TAB ----------
@@ -1117,9 +1331,11 @@
         showToast('🕷 Маскот обновлён в превью!');
       });
 
-      const bindArr = (arr, prefix, rerender, defItem) => {
+      const bindArr = (arr, prefix, rerender) => {
         sidebarBody.querySelectorAll(`[data-${prefix}-k]`).forEach(el => {
-          el.addEventListener('input', () => { arr[Number(el.dataset.i)][el.dataset[`${prefix}K`]] = el.value; markDirty(); });
+          const onEdit = () => { arr[Number(el.dataset.i)][el.dataset[`${prefix}K`]] = el.value; markDirty(); };
+          el.addEventListener('input', onEdit);
+          el.addEventListener('change', onEdit);
         });
         sidebarBody.querySelectorAll(`[data-${prefix}-up]`).forEach(b => b.addEventListener('click', () => {
           const i = Number(b.dataset[`${prefix}Up`]); pushUndo();
@@ -1137,9 +1353,9 @@
       bindArr(h.socials, 'soc', renderHomeTab);
       bindArr(h.ychLinks, 'ych', renderHomeTab);
 
-      document.getElementById('btnAddSup').addEventListener('click', () => { pushUndo(); h.supportLinks.push({ label: 'New', url: 'https://' }); renderHomeTab(); markDirty(); });
-      document.getElementById('btnAddSoc').addEventListener('click', () => { pushUndo(); h.socials.push({ name: 'Link', icon: 'link', url: 'https://' }); renderHomeTab(); markDirty(); });
-      document.getElementById('btnAddYch').addEventListener('click', () => { pushUndo(); h.ychLinks.push({ label: 'New YCH', url: 'https://' }); renderHomeTab(); markDirty(); });
+      document.getElementById('btnAddSup').addEventListener('click', () => { pushUndo(); h.supportLinks.push({ label: 'New', url: '#' }); renderHomeTab(); markDirty(); });
+      document.getElementById('btnAddSoc').addEventListener('click', () => { pushUndo(); h.socials.push({ name: 'Link', icon: 'link', url: '#' }); renderHomeTab(); markDirty(); });
+      document.getElementById('btnAddYch').addEventListener('click', () => { pushUndo(); h.ychLinks.push({ label: 'New YCH', url: '#' }); renderHomeTab(); markDirty(); });
     }
 
     // ---------- 3. ToS TAB ----------
@@ -1187,7 +1403,7 @@
         t.columns[Number(el.dataset.tcTitle)].title = el.value; markDirty();
       }));
       sidebarBody.querySelectorAll('[data-tc-items]').forEach(el => el.addEventListener('input', () => {
-        t.columns[Number(el.dataset.tcItems)].items = el.value.split('\n').map(s => s.trim()).filter(Boolean); markDirty();
+        t.columns[Number(el.dataset.tcItems)].items = el.value.split('\n'); markDirty();
       }));
       sidebarBody.querySelectorAll('[data-tc-up]').forEach(b => b.addEventListener('click', () => {
         const i = Number(b.dataset.tcUp); pushUndo(); [t.columns[i-1], t.columns[i]] = [t.columns[i], t.columns[i-1]]; renderTosTab(); markDirty();
@@ -1237,7 +1453,7 @@
             ${(pr.categories || []).map((c, ci) => {
               const isOpen = OPEN_CAT_ID === c.id;
               return `
-                <div class="cat-acc ${isOpen ? 'open' : ''}">
+                <div class="cat-acc ${isOpen ? 'open' : ''}" data-cat-idx="${ci}">
                   <div class="cat-acc-head" data-toggle-cat="${esc(c.id)}">
                     <div class="cat-acc-title">
                       <span>${isOpen ? '▾' : '▸'}</span>
@@ -1245,9 +1461,9 @@
                       <span class="cat-acc-price">${c.priceEur} €</span>
                     </div>
                     <div class="item-actions" onclick="event.stopPropagation()">
-                      <button class="btn btn-icon" data-cat-up="${ci}" ${ci === 0 ? 'disabled' : ''}>↑</button>
-                      <button class="btn btn-icon" data-cat-dn="${ci}" ${ci === pr.categories.length - 1 ? 'disabled' : ''}>↓</button>
-                      <button class="btn btn-icon btn-danger" data-cat-del="${ci}">✕</button>
+                      <button type="button" class="btn btn-icon" data-cat-up="${ci}" ${ci === 0 ? 'disabled' : ''}>↑</button>
+                      <button type="button" class="btn btn-icon" data-cat-dn="${ci}" ${ci === pr.categories.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button type="button" class="btn btn-icon btn-danger" data-cat-del="${ci}">✕</button>
                     </div>
                   </div>
                   <div class="cat-acc-body">
@@ -1295,14 +1511,14 @@
                           const isNew = PENDING_FILES.has(imgSrc.split('?')[0]);
                           return `
                             <div class="art-tile" draggable="true" data-ci="${ci}" data-ii="${ii}">
-                              <img src="${esc(getDisplaySrc(imgSrc))}" alt="" />
+                              <img src="${esc(getDisplaySrc(imgSrc))}" alt="" draggable="false" />
                               ${isNew ? '<span class="art-badge-new">NEW</span>' : ''}
                               <div class="art-tile-overlay">
                                 <div style="display:flex; gap:3px;">
-                                  <button class="mini-act" data-img-l="${ci}:${ii}" title="Влево">←</button>
-                                  <button class="mini-act" data-img-r="${ci}:${ii}" title="Вправо">→</button>
+                                  <button type="button" draggable="false" class="mini-act" data-img-l="${ci}:${ii}" title="Влево">←</button>
+                                  <button type="button" draggable="false" class="mini-act" data-img-r="${ci}:${ii}" title="Вправо">→</button>
                                 </div>
-                                <button class="mini-act del" data-img-del="${ci}:${ii}" title="Удалить арт">✕</button>
+                                <button type="button" draggable="false" class="mini-act del" data-img-del="${ci}:${ii}" title="Удалить арт">✕</button>
                               </div>
                             </div>
                           `;
@@ -1330,7 +1546,11 @@
               <div class="item-card">
                 <div class="item-bar">
                   <span class="item-tag">${esc(a.name)}</span>
-                  <button class="btn btn-icon btn-danger" data-ad-del="${i}">✕</button>
+                  <div class="item-actions">
+                    <button type="button" class="btn btn-icon" data-ad-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button type="button" class="btn btn-icon" data-ad-dn="${i}" ${i === pr.refAddons.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button type="button" class="btn btn-icon btn-danger" data-ad-del="${i}">✕</button>
+                  </div>
                 </div>
                 <input type="text" data-ad-k="name" data-i="${i}" value="${esc(a.name)}" placeholder="Название допа" />
                 <div class="field-row-3">
@@ -1398,9 +1618,21 @@
         const handler = () => {
           const cat = pr.categories[ci];
           if (k === 'isRefSheet') cat[k] = el.checked;
-          else if (k === 'priceEur' || k === 'oldPriceEur') cat[k] = Number(el.value) || 0;
-          else if (k === 'bullets') cat[k] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
-          else cat[k] = el.value;
+          else if (k === 'priceEur' || k === 'oldPriceEur') {
+            cat[k] = Number(el.value) || 0;
+            if (k === 'priceEur') {
+              const pEl = sidebarBody.querySelector(`.cat-acc[data-cat-idx="${ci}"] .cat-acc-price`);
+              if (pEl) pEl.textContent = cat[k] + ' €';
+            }
+          }
+          else if (k === 'bullets') cat[k] = el.value.split('\n');
+          else {
+            cat[k] = el.value;
+            if (k === 'name') {
+              const tEl = sidebarBody.querySelector(`.cat-acc[data-cat-idx="${ci}"] .cat-acc-title strong`);
+              if (tEl) tEl.textContent = cat[k] || 'Без названия';
+            }
+          }
           markDirty();
         };
         el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', handler);
@@ -1421,19 +1653,22 @@
       });
 
       // Reorder & delete images (buttons + HTML5 drag-and-drop!)
-      sidebarBody.querySelectorAll('[data-img-l]').forEach(b => b.addEventListener('click', () => {
+      sidebarBody.querySelectorAll('[data-img-l]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
         const [ci, ii] = b.dataset.imgL.split(':').map(Number);
         const imgs = pr.categories[ci].images;
         if (ii <= 0) return;
         pushUndo(); [imgs[ii-1], imgs[ii]] = [imgs[ii], imgs[ii-1]]; renderPriceTab(); markDirty();
       }));
-      sidebarBody.querySelectorAll('[data-img-r]').forEach(b => b.addEventListener('click', () => {
+      sidebarBody.querySelectorAll('[data-img-r]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
         const [ci, ii] = b.dataset.imgR.split(':').map(Number);
         const imgs = pr.categories[ci].images;
         if (ii >= imgs.length - 1) return;
         pushUndo(); [imgs[ii+1], imgs[ii]] = [imgs[ii], imgs[ii+1]]; renderPriceTab(); markDirty();
       }));
-      sidebarBody.querySelectorAll('[data-img-del]').forEach(b => b.addEventListener('click', () => {
+      sidebarBody.querySelectorAll('[data-img-del]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
         const [ci, ii] = b.dataset.imgDel.split(':').map(Number);
         pushUndo(); pr.categories[ci].images.splice(ii, 1); renderPriceTab(); markDirty();
       }));
@@ -1443,6 +1678,7 @@
         tile.addEventListener('dragstart', e => {
           dragSrc = { ci: Number(tile.dataset.ci), ii: Number(tile.dataset.ii) };
           e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', `${dragSrc.ci}:${dragSrc.ii}`);
         });
         tile.addEventListener('dragover', e => {
           if (!dragSrc || dragSrc.ci !== Number(tile.dataset.ci)) return;
@@ -1472,6 +1708,16 @@
           markDirty();
         });
       });
+      sidebarBody.querySelectorAll('[data-ad-up]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.adUp); pushUndo();
+        [pr.refAddons[i - 1], pr.refAddons[i]] = [pr.refAddons[i], pr.refAddons[i - 1]];
+        renderPriceTab(); markDirty();
+      }));
+      sidebarBody.querySelectorAll('[data-ad-dn]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.adDn); pushUndo();
+        [pr.refAddons[i + 1], pr.refAddons[i]] = [pr.refAddons[i], pr.refAddons[i + 1]];
+        renderPriceTab(); markDirty();
+      }));
       sidebarBody.querySelectorAll('[data-ad-del]').forEach(b => b.addEventListener('click', () => {
         pushUndo(); pr.refAddons.splice(Number(b.dataset.adDel), 1); renderPriceTab(); markDirty();
       }));
@@ -1557,9 +1803,11 @@
       document.getElementById('inTrUrl').addEventListener('input', e => { o.trelloUrl = e.target.value; markDirty(); });
       document.getElementById('inOrdClose').addEventListener('input', e => { o.closingNote = e.target.value; markDirty(); });
 
-      sidebarBody.querySelectorAll('[data-dm-k]').forEach(el => el.addEventListener('input', () => {
-        o.dmLinks[Number(el.dataset.i)][el.dataset.dmK] = el.value; markDirty();
-      }));
+      sidebarBody.querySelectorAll('[data-dm-k]').forEach(el => {
+        const onEdit = () => { o.dmLinks[Number(el.dataset.i)][el.dataset.dmK] = el.value; markDirty(); };
+        el.addEventListener('input', onEdit);
+        el.addEventListener('change', onEdit);
+      });
       sidebarBody.querySelectorAll('[data-dm-up]').forEach(b => b.addEventListener('click', () => {
         const i = Number(b.dataset.dmUp); pushUndo(); [o.dmLinks[i-1], o.dmLinks[i]] = [o.dmLinks[i], o.dmLinks[i-1]]; renderOrderTab(); markDirty();
       }));
@@ -1570,7 +1818,7 @@
         pushUndo(); o.dmLinks.splice(Number(b.dataset.dmDel), 1); renderOrderTab(); markDirty();
       }));
       document.getElementById('btnAddDm').addEventListener('click', () => {
-        pushUndo(); o.dmLinks.push({ label: 'Discord', badge: '', url: 'https://' }); renderOrderTab(); markDirty();
+        pushUndo(); o.dmLinks.push({ label: 'Discord', badge: '', url: '#' }); renderOrderTab(); markDirty();
       });
     }
 
@@ -1663,11 +1911,12 @@
       document.getElementById('btnPublishNow').addEventListener('click', publishToGitHub);
       document.getElementById('btnDlJson').addEventListener('click', exportJson);
       document.getElementById('btnImpJson').addEventListener('click', () => document.getElementById('hiddenImportInput').click());
-      document.getElementById('btnResetLive').addEventListener('click', () => {
+      document.getElementById('btnResetLive').addEventListener('click', async () => {
         if (!confirm('Сбросить все несохранённые правки и вернуть текущую версию сайта?')) return;
         pushUndo();
         DATA = structuredClone(LIVE_SNAPSHOT);
         PENDING_FILES.clear();
+        await idbClearFiles();
         try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
         markClean('Сброшено');
         renderSidebar();
@@ -1765,8 +2014,8 @@
       try {
         logPub(`🚀 Публикация в ${cfg.repo} (${cfg.branch})...`, true);
 
-        // Find which pending files are actually still referenced in DATA
-        const jsonStr = JSON.stringify(DATA);
+        const cleanData = cleanDataForSave(DATA);
+        const jsonStr = JSON.stringify(cleanData);
         const toUpload = [];
         for (const [path, fileObj] of PENDING_FILES.entries()) {
           if (jsonStr.includes(path)) toUpload.push([path, fileObj]);
@@ -1787,7 +2036,7 @@
         }
 
         logPub('📝 Сохраняю site-data.json...');
-        const prettyJson = JSON.stringify(DATA, null, 2) + '\n';
+        const prettyJson = JSON.stringify(cleanData, null, 2) + '\n';
         await ghPutFile({
           repo: cfg.repo,
           branch: cfg.branch,
@@ -1797,10 +2046,14 @@
           message: 'studio: update site-data.json'
         });
 
+        DATA = cleanData;
         PENDING_FILES.clear();
-        LIVE_SNAPSHOT = structuredClone(DATA);
+        await idbClearFiles();
+        LIVE_SNAPSHOT = structuredClone(cleanData);
         try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
         markClean('Опубликовано ✓');
+        renderSidebar();
+        sendPreview();
         logPub('✅ Готово! GitHub Pages обновит живой сайт через ~30–60 секунд.');
         showToast('✅ Сайт опубликован!');
       } catch (err) {
@@ -1815,7 +2068,8 @@
 
     // ================= JSON EXPORT / IMPORT =================
     function exportJson() {
-      const blob = new Blob([JSON.stringify(DATA, null, 2) + '\n'], { type: 'application/json' });
+      const cleanData = cleanDataForSave(DATA);
+      const blob = new Blob([JSON.stringify(cleanData, null, 2) + '\n'], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'site-data.json';
@@ -1831,7 +2085,7 @@
         const parsed = JSON.parse(await f.text());
         if (!parsed.design || !parsed.home || !parsed.price) throw new Error('Неверный формат site-data.json');
         pushUndo();
-        DATA = parsed;
+        DATA = normalizeData(parsed);
         renderSidebar();
         markDirty();
         showToast('📂 Настройки импортированы!');
@@ -1841,7 +2095,7 @@
       e.target.value = '';
     });
 
-    // ================= NAVIGATION & DEVICE SWITCHER =================
+    // ================= NAVIGATION & TRUE-SCALE DEVICE VIEWPORT =================
     function switchSidebar(sec) {
       ACTIVE_SEC = sec;
       document.querySelectorAll('#sidebarTabs .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
@@ -1861,34 +2115,69 @@
 
     const previewStage = document.getElementById('previewStage');
     const previewMeta = document.getElementById('previewMeta');
+
+    function updatePreviewViewport() {
+      const stageW = previewStage.clientWidth;
+      const stageH = previewStage.clientHeight;
+      if (!stageW || !stageH) return;
+
+      if (ACTIVE_DEVICE === 'desktop') {
+        previewStage.classList.remove('framed');
+        const virtualW = Math.max(stageW, 1440);
+        const scale = stageW / virtualW;
+        frameScaler.style.width = stageW + 'px';
+        frameScaler.style.height = stageH + 'px';
+        frame.style.width = virtualW + 'px';
+        frame.style.height = Math.ceil(stageH / scale) + 'px';
+        frame.style.transform = scale < 0.999 ? `scale(${scale})` : 'none';
+        previewMeta.textContent = scale < 0.999
+          ? `Live Preview · Desktop ${virtualW}px (${Math.round(scale * 100)}%)`
+          : `Live Preview · Desktop ${virtualW}px`;
+      } else {
+        previewStage.classList.add('framed');
+        const targetW = ACTIVE_DEVICE === 'tablet' ? 768 : 390;
+        const availW = Math.max(200, stageW - 36);
+        const availH = Math.max(200, stageH - 36);
+        const scale = Math.min(1, availW / targetW);
+        const targetH = Math.round(availH / scale);
+        frameScaler.style.width = Math.round(targetW * scale) + 'px';
+        frameScaler.style.height = availH + 'px';
+        frame.style.width = targetW + 'px';
+        frame.style.height = targetH + 'px';
+        frame.style.transform = scale < 0.999 ? `scale(${scale})` : 'none';
+        previewMeta.textContent = ACTIVE_DEVICE === 'tablet'
+          ? `Live Preview · Tablet 768px`
+          : `Live Preview · Mobile 390px`;
+      }
+    }
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(updatePreviewViewport).observe(previewStage);
+    }
+    window.addEventListener('resize', updatePreviewViewport);
+
     document.querySelectorAll('#deviceSeg button').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#deviceSeg button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const dev = btn.dataset.device;
-        if (dev === 'desktop') {
-          previewStage.classList.remove('framed');
-          frame.style.width = '100%';
-          previewMeta.textContent = 'Live Preview · Desktop 100%';
-        } else if (dev === 'tablet') {
-          previewStage.classList.add('framed');
-          frame.style.width = '768px';
-          previewMeta.textContent = 'Live Preview · Tablet 768px';
-        } else {
-          previewStage.classList.add('framed');
-          frame.style.width = '390px';
-          previewMeta.textContent = 'Live Preview · Mobile 390px';
-        }
+        ACTIVE_DEVICE = btn.dataset.device;
+        updatePreviewViewport();
       });
     });
 
     document.getElementById('btnUndo').addEventListener('click', undo);
+    document.getElementById('btnRedo').addEventListener('click', redo);
     document.getElementById('btnExportJson').addEventListener('click', exportJson);
     document.getElementById('btnPublishTop').addEventListener('click', publishToGitHub);
 
     document.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-        e.preventDefault(); undo();
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
       }
     });
 
@@ -1899,25 +2188,45 @@
       }
     });
 
+    window.addEventListener('message', e => {
+      if (!e.data) return;
+      if (e.data.type === 'IHSADIH_READY') {
+        sendPreview(PREVIEW_TAB);
+      } else if (e.data.type === 'IHSADIH_TAB_CHANGED' && e.data.tab) {
+        PREVIEW_TAB = e.data.tab;
+        document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('active', b.dataset.ptab === PREVIEW_TAB));
+      }
+    });
+
     frame.addEventListener('load', () => sendPreview(PREVIEW_TAB));
 
     // ================= BOOT =================
     (async function boot() {
+      // Load persisted uploads from IndexedDB first
+      const savedFiles = await idbGetAllFiles();
+      for (const item of savedFiles) {
+        if (item?.path && item?.base64 && item?.dataUrl) {
+          PENDING_FILES.set(item.path, { base64: item.base64, dataUrl: item.dataUrl, name: item.name || item.path });
+          DATAURL_TO_PATH.set(item.dataUrl, item.path);
+        }
+      }
+
       try {
         const res = await fetch('site-data.json?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
-          DATA = await res.json();
-          LIVE_SNAPSHOT = structuredClone(DATA);
+          const fetched = normalizeData(await res.json());
+          DATA = fetched;
+          LIVE_SNAPSHOT = structuredClone(fetched);
         }
       } catch (_) {}
 
-      // Offer restoring unsaved local draft if present and different from live
       try {
         const rawDraft = localStorage.getItem(LS_DRAFT);
         if (rawDraft && rawDraft !== JSON.stringify(LIVE_SNAPSHOT)) {
-          DATA = JSON.parse(rawDraft);
+          DATA = normalizeData(JSON.parse(rawDraft));
           syncPill.classList.add('dirty');
-          syncText.textContent = 'Черновик восстановлен';
+          const fCount = PENDING_FILES.size;
+          syncText.textContent = fCount ? `Черновик (+${fCount} фото)` : 'Черновик восстановлен';
           IS_DIRTY = true;
         } else {
           markClean('Синхронизировано');
@@ -1927,8 +2236,10 @@
       }
 
       if (DATA.price?.categories?.length) OPEN_CAT_ID = DATA.price.categories[0].id;
+      updateHistoryButtons();
       renderSidebar();
-      sendPreview('home');
+      updatePreviewViewport();
+      frame.src = 'index.html?studio=' + Date.now();
     })();
   </script>
 </body>

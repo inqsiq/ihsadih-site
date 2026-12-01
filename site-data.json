@@ -6,10 +6,10 @@
     "accentColor": "#a464a1",
     "bgColor": "#08080a",
     "windowOpacity": 0.86,
-    "windowBlur": 18,
+    "windowBlur": 10,
     "bgMode": "web",
     "customBgImage": "",
-    "customBgOpacity": 0.55,
+    "customBgOpacity": 0.6,
     "customBgBlur": 0,
     "borderRadius": 16
   },

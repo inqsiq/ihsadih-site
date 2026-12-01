@@ -11,6 +11,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/images/card.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/images/gallery06/3ce2a54c.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -19,15 +20,21 @@
       --bg: #08080a;
       --win: #111115;
       --win-alpha: 0.86;
-      --win-blur: 18px;
-      --bg-gif-opacity: 0.55;
+      --win-blur: 10px;
+      --win-bg: rgba(17, 17, 21, 0.86);
+      --chrome-bg: rgba(13, 13, 17, 0.79);
+      --tab-active-bg: rgba(26, 26, 34, 0.82);
+      --nav-bg: rgba(17, 17, 21, 0.62);
+      --url-bg: rgba(11, 11, 15, 0.71);
+      --deep-bg: rgba(12, 12, 16, 0.69);
+      --bg-gif-opacity: 0.6;
       --bg-gif-blur: 0px;
       --win-max: 1120px;
       --win-radius: 16px;
       --mascot-size: 230px;
       --chrome: #0d0d11;
-      --surface: #18181f;
-      --surface-2: #1f1f28;
+      --surface: rgba(24, 24, 31, 0.74);
+      --surface-2: rgba(34, 34, 45, 0.79);
       --line: #25252f;
       --line-hover: #424252;
       --text: #f0f0f4;
@@ -91,7 +98,7 @@
       z-index: 1;
       width: 100%;
       max-width: var(--win-max);
-      background: rgba(17, 17, 21, var(--win-alpha));
+      background: var(--win-bg);
       backdrop-filter: blur(var(--win-blur));
       -webkit-backdrop-filter: blur(var(--win-blur));
       border: 1px solid rgba(255, 255, 255, 0.085);
@@ -173,7 +180,7 @@
       align-items: flex-end;
       gap: 18px;
       padding: 13px 18px 0 20px;
-      background: rgba(13, 13, 17, calc(var(--win-alpha) * 0.92));
+      background: var(--chrome-bg);
       border-bottom: 1px solid var(--line);
       user-select: none;
     }
@@ -220,7 +227,7 @@
     }
     .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.025); }
     .tab.active {
-      background: rgba(17, 17, 21, calc(var(--win-alpha) * 0.96));
+      background: var(--tab-active-bg);
       color: #fff;
       border-color: var(--line);
       margin-bottom: -1px;
@@ -241,7 +248,7 @@
       align-items: center;
       gap: 12px;
       padding: 10px 18px;
-      background: rgba(17, 17, 21, calc(var(--win-alpha) * 0.72));
+      background: var(--nav-bg);
       border-bottom: 1px solid var(--line);
     }
     .nav-btns { display: flex; gap: 4px; }
@@ -260,7 +267,7 @@
 
     .urlbar {
       flex: 1; height: 34px; padding: 0 14px;
-      border-radius: 9px; background: rgba(11, 11, 15, calc(var(--win-alpha) * 0.85));
+      border-radius: 9px; background: var(--url-bg);
       border: 1px solid #1e1e26;
       display: flex; align-items: center; gap: 9px;
       font-family: var(--mono); font-size: 0.84rem; color: var(--dim);
@@ -399,7 +406,7 @@
 
     /* ================= CALCULATOR ================= */
     .calc-shell {
-      background: rgba(20, 20, 26, 0.9);
+      background: var(--win-bg);
       border: 1px solid var(--line); border-radius: 14px;
       padding: 28px; margin-bottom: 40px;
     }
@@ -414,7 +421,7 @@
 
     .curr-switch {
       display: inline-flex; padding: 4px; border-radius: 10px;
-      background: #0c0c10; border: 1px solid var(--line); gap: 4px;
+      background: var(--deep-bg); border: 1px solid var(--line); gap: 4px;
     }
     .curr-btn {
       padding: 7px 15px; border: 1px solid transparent; border-radius: 7px;
@@ -463,7 +470,7 @@
 
     .stepper {
       display: inline-flex; align-items: center; gap: 10px;
-      background: #0d0d12; border: 1px solid var(--line); border-radius: 8px; padding: 3px;
+      background: var(--deep-bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px;
     }
     .step-btn {
       width: 30px; height: 30px; border-radius: 6px; border: none;
@@ -478,7 +485,7 @@
 
     .seg-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .seg-btn {
-      padding: 7px 13px; border-radius: 8px; background: #0d0d12;
+      padding: 7px 13px; border-radius: 8px; background: var(--deep-bg);
       border: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; cursor: pointer;
     }
     .seg-btn:hover { color: #fff; border-color: var(--line-hover); }
@@ -489,7 +496,7 @@
     }
 
     .summary-box {
-      background: #0d0d12; border: 1px solid var(--line); border-radius: 13px;
+      background: var(--deep-bg); border: 1px solid var(--line); border-radius: 13px;
       padding: 22px; display: flex; flex-direction: column; gap: 16px;
       transition: border-color 0.25s ease;
     }
@@ -606,7 +613,7 @@
     /* ================= STATUS BAR ================= */
     .statusbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 20px; background: rgba(13, 13, 17, calc(var(--win-alpha) * 0.92));
+      padding: 10px 20px; background: var(--chrome-bg);
       border-top: 1px solid var(--line); font-family: var(--mono);
       font-size: 0.76rem; color: var(--dim);
     }
@@ -642,17 +649,16 @@
     .lb-stage {
       position: relative; flex: 1; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      cursor: zoom-in; touch-action: none;
+      cursor: pointer; touch-action: none;
     }
-    .lb-stage.zoomed { cursor: grab; }
-    .lb-stage.dragging { cursor: grabbing; }
     .lb-stage img {
       height: 82vh; width: auto; max-width: 92vw; max-height: 84vh;
       object-fit: contain; border-radius: 8px;
       transform-origin: center center; transition: transform 0.16s ease-out;
-      will-change: transform; pointer-events: none;
+      will-change: transform; pointer-events: auto; cursor: zoom-in;
     }
-    .lb-stage.dragging img { transition: none; }
+    .lb-stage.zoomed img { cursor: grab; }
+    .lb-stage.dragging img { transition: none; cursor: grabbing; }
     .lb-nav {
       position: absolute; top: 50%; transform: translateY(-50%);
       width: 48px; height: 48px; border-radius: 50%;
@@ -699,8 +705,8 @@
     <header class="tabbar">
       <div class="dots">
         <button class="dot d-close" id="btnCloseDot" title="Close"></button>
-        <button class="dot d-min" title="Collapse" onclick="document.getElementById('win').classList.toggle('collapsed')"></button>
-        <button class="dot d-max" title="Wide mode" onclick="document.getElementById('win').classList.toggle('wide')"></button>
+        <button class="dot d-min" id="btnMinDot" title="Collapse"></button>
+        <button class="dot d-max" id="btnMaxDot" title="Wide mode"></button>
       </div>
       <nav class="tabs" role="tablist">
         <button class="tab fx-btn active" data-tab="home">Home</button>
@@ -779,7 +785,7 @@
     };
 
     const FALLBACK_DATA = {
-      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 18, bgMode: 'web', customBgImage: '', customBgOpacity: 0.55, customBgBlur: 0, borderRadius: 16 },
+      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 10, bgMode: 'web', customBgImage: '', customBgOpacity: 0.6, customBgBlur: 0, borderRadius: 16 },
       status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
       home: {
         mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
@@ -849,6 +855,8 @@
     let GALLERY = [];
     const paths = { home: '/home', tos: '/tos', price: '/price', order: '/order' };
     let hist = ['home'], idx = 0;
+    let studioControlled = false;
+    let lastContentSig = '';
 
     const calcState = {
       curr: 'EUR',
@@ -858,6 +866,40 @@
       complex: false,
       addons: {}
     };
+
+    function normalizeData(raw) {
+      const r = raw && typeof raw === 'object' ? raw : {};
+      const fb = FALLBACK_DATA;
+      const pr = r.price && typeof r.price === 'object' ? r.price : {};
+      return {
+        design: { ...fb.design, ...(r.design || {}) },
+        status: { ...fb.status, ...(r.status || {}) },
+        home: {
+          ...fb.home,
+          ...(r.home || {}),
+          supportLinks: Array.isArray(r.home?.supportLinks) ? r.home.supportLinks : structuredClone(fb.home.supportLinks),
+          socials: Array.isArray(r.home?.socials) ? r.home.socials : structuredClone(fb.home.socials),
+          ychLinks: Array.isArray(r.home?.ychLinks) ? r.home.ychLinks : structuredClone(fb.home.ychLinks)
+        },
+        tos: {
+          ...fb.tos,
+          ...(r.tos || {}),
+          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns)
+        },
+        price: {
+          ...fb.price,
+          ...pr,
+          categories: Array.isArray(pr.categories) ? pr.categories : structuredClone(fb.price.categories),
+          refAddons: Array.isArray(pr.refAddons) ? pr.refAddons : structuredClone(fb.price.refAddons),
+          modelsBanner: { ...fb.price.modelsBanner, ...(pr.modelsBanner || {}) }
+        },
+        order: {
+          ...fb.order,
+          ...(r.order || {}),
+          dmLinks: Array.isArray(r.order?.dmLinks) ? r.order.dmLinks : structuredClone(fb.order.dmLinks)
+        }
+      };
+    }
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -875,31 +917,53 @@
     }
 
     function fmtRange(minEur, maxEur, curr = calcState.curr) {
-      if (minEur === maxEur) return fmtMoney(minEur, curr);
+      const lo = Math.min(Number(minEur) || 0, Number(maxEur) || 0);
+      const hi = Math.max(Number(minEur) || 0, Number(maxEur) || 0);
+      if (lo === hi) return fmtMoney(lo, curr);
       const rateRub = Number(DATA.price.eurToRub) || 105;
       const rateUsd = Number(DATA.price.eurToUsd) || 1.08;
       if (curr === 'RUB') {
-        const a = Math.round((minEur * rateRub) / 50) * 50;
-        const b = Math.round((maxEur * rateRub) / 50) * 50;
+        const a = Math.round((lo * rateRub) / 50) * 50;
+        const b = Math.round((hi * rateRub) / 50) * 50;
         return '~' + a.toLocaleString('ru-RU') + '–' + b.toLocaleString('ru-RU') + ' ₽';
       }
-      if (curr === 'USD') return '~$' + Math.round(minEur * rateUsd) + '–' + Math.round(maxEur * rateUsd);
-      return Math.round(minEur) + '–' + Math.round(maxEur) + ' €';
+      if (curr === 'USD') return '~$' + Math.round(lo * rateUsd) + '–' + Math.round(hi * rateUsd);
+      return Math.round(lo) + '–' + Math.round(hi) + ' €';
     }
 
     function applyDesign() {
       const d = DATA.design || FALLBACK_DATA.design;
       const root = document.documentElement;
+      const alpha = Math.max(0, Math.min(1, Number(d.windowOpacity ?? 0.86)));
+      const blurPx = Math.max(0, Number(d.windowBlur ?? 10));
+
       root.style.setProperty('--win-max', (d.windowMaxWidth || 1120) + 'px');
-      root.style.setProperty('--win-alpha', d.windowOpacity ?? 0.86);
-      root.style.setProperty('--win-blur', (d.windowBlur ?? 18) + 'px');
-      root.style.setProperty('--bg-gif-opacity', d.customBgOpacity ?? 0.55);
+      root.style.setProperty('--win-alpha', alpha);
+      root.style.setProperty('--win-bg', `rgba(17, 17, 21, ${alpha})`);
+      root.style.setProperty('--chrome-bg', `rgba(13, 13, 17, ${Math.min(0.96, alpha * 0.92).toFixed(3)})`);
+      root.style.setProperty('--tab-active-bg', `rgba(26, 26, 34, ${Math.min(0.98, Math.max(0.18, alpha * 0.95)).toFixed(3)})`);
+      root.style.setProperty('--nav-bg', `rgba(17, 17, 21, ${Math.min(0.90, alpha * 0.72).toFixed(3)})`);
+      root.style.setProperty('--url-bg', `rgba(11, 11, 15, ${Math.min(0.92, alpha * 0.82).toFixed(3)})`);
+      root.style.setProperty('--deep-bg', `rgba(12, 12, 16, ${Math.min(0.95, Math.max(0.12, alpha * 0.80)).toFixed(3)})`);
+      root.style.setProperty('--surface', `rgba(24, 24, 31, ${Math.min(0.96, Math.max(0.12, alpha * 0.86)).toFixed(3)})`);
+      root.style.setProperty('--surface-2', `rgba(34, 34, 45, ${Math.min(0.98, Math.max(0.22, alpha * 0.92)).toFixed(3)})`);
+      root.style.setProperty('--win-blur', blurPx + 'px');
+      root.style.setProperty('--bg-gif-opacity', d.customBgOpacity ?? 0.6);
       root.style.setProperty('--bg-gif-blur', (d.customBgBlur ?? 0) + 'px');
       root.style.setProperty('--win-radius', (d.borderRadius ?? 16) + 'px');
       root.style.setProperty('--mascot-size', (d.mascotSize || 230) + 'px');
       root.style.setProperty('--accent', d.accentColor || '#a464a1');
       root.style.setProperty('--bg', d.bgColor || '#08080a');
       root.style.fontSize = Math.round(16 * (d.fontScale || 1)) + 'px';
+
+      const winEl = document.getElementById('win');
+      if (alpha === 0 && blurPx === 0) {
+        winEl.style.backdropFilter = 'none';
+        winEl.style.webkitBackdropFilter = 'none';
+      } else {
+        winEl.style.backdropFilter = '';
+        winEl.style.webkitBackdropFilter = '';
+      }
 
       document.getElementById('urlHost').textContent = DATA.status.urlHost || 'ihsadih.art';
       document.getElementById('footerLeft').textContent = DATA.status.footerLeft || '';
@@ -912,7 +976,6 @@
       const h = DATA.home;
       const st = DATA.status;
       const isOpen = !!st.open;
-      const accent = DATA.design?.accentColor || '#a464a1';
       const c1 = isOpen ? '#2eeb8c' : '#ff5678';
 
       document.getElementById('p-home').innerHTML = `
@@ -933,7 +996,7 @@
                   <defs>
                     <linearGradient id="spG" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%" stop-color="${c1}"/>
-                      <stop offset="100%" stop-color="${esc(accent)}"/>
+                      <stop offset="100%" style="stop-color:var(--accent)"/>
                     </linearGradient>
                   </defs>
                   <g fill="url(#spG)" stroke="url(#spG)" stroke-linecap="round" stroke-linejoin="round">
@@ -978,7 +1041,7 @@
             <div class="tos-col">
               <h3>${esc(col.title)}</h3>
               <ul class="clean-list">
-                ${(col.items || []).map(it => `<li>${esc(it)}</li>`).join('')}
+                ${(col.items || []).filter(it => String(it).trim()).map(it => `<li>${esc(it)}</li>`).join('')}
               </ul>
             </div>
           `).join('')}
@@ -1115,7 +1178,7 @@
               </div>
               <div class="sum-actions">
                 <button class="btn-primary fx-btn fx-sheen" id="copyOrderBtn">Copy order summary</button>
-                <button class="btn-ghost fx-btn" onclick="go('order')">Go to Commission Me →</button>
+                <button class="btn-ghost fx-btn" data-go="order">Go to Commission Me →</button>
               </div>
             </aside>
           </div>
@@ -1135,17 +1198,17 @@
                     <span class="p-cost">${fmtMoney(c.priceEur)}</span>
                   </div>
                   <ul class="clean-list">
-                    ${(c.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}
+                    ${(c.bullets || []).filter(b => String(b).trim()).map(b => `<li>${esc(b)}</li>`).join('')}
                   </ul>
                   ${note ? `<div class="p-sub">${esc(note)}</div>` : ''}
                   <div class="p-links">
-                    <button class="p-more" onclick="selectCalcType('${esc(c.id)}')">Configure in calculator ↑</button>
+                    <button class="p-more" data-select-type="${esc(c.id)}">Configure in calculator ↑</button>
                     ${c.moreUrl ? `<a class="p-more" href="${esc(c.moreUrl)}" target="_blank" rel="noopener">More examples →</a>` : ''}
                   </div>
                 </div>
                 <div class="thumbs ${imgs.length === 2 ? 'two' : ''}">
                   ${imgs.map((src, i) => `
-                    <div class="thumb" onclick="openLb(${off + i})">
+                    <div class="thumb" data-lb="${off + i}">
                       <img src="${esc(src)}" alt="${esc(c.name)} ${i + 1}" loading="lazy"/>
                       <span class="thumb-zoom-hint">⤢</span>
                     </div>
@@ -1161,7 +1224,7 @@
                 <div class="p-name" style="font-size:1.08rem; margin-bottom:4px;">${esc(pr.modelsBanner.title)}</div>
                 <div class="p-sub" style="margin-top:0;">${esc(pr.modelsBanner.text)}</div>
               </div>
-              ${pr.modelsBanner.image ? `<img src="${esc(pr.modelsBanner.image)}" alt="Models" onclick="openLb(${modelsLbIdx})" />` : ''}
+              ${pr.modelsBanner.image ? `<img src="${esc(pr.modelsBanner.image)}" alt="Models" data-lb="${modelsLbIdx}" />` : ''}
             </div>
           ` : ''}
         </div>
@@ -1220,7 +1283,9 @@
       const copyBtn = document.getElementById('copyOrderBtn');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
-          const cat = (DATA.price.categories || []).find(c => c.id === calcState.typeId) || DATA.price.categories[0];
+          const cats = DATA.price.categories || [];
+          const cat = cats.find(c => c.id === calcState.typeId) || cats[0];
+          if (!cat) return;
           const total = document.getElementById('sumTotal').textContent;
           const alt = document.getElementById('sumAlt').textContent;
           const parts = [`Commission type: ${cat.name}`];
@@ -1258,8 +1323,15 @@
 
     function updateCalcSummary(animate = true) {
       const pr = DATA.price;
-      const cat = (pr.categories || []).find(c => c.id === calcState.typeId) || pr.categories[0];
-      if (!cat) return;
+      const cats = pr.categories || [];
+      const cat = cats.find(c => c.id === calcState.typeId) || cats[0];
+      if (!cat) {
+        document.getElementById('sumLines').innerHTML = '';
+        document.getElementById('sumTotal').textContent = '—';
+        document.getElementById('sumAlt').textContent = '';
+        document.getElementById('sumPrepay').textContent = '';
+        return;
+      }
 
       const isRef = !!cat.isRefSheet;
       const stdEl = document.getElementById('stdOptions');
@@ -1351,7 +1423,7 @@
         <div class="order">
           <h2>${esc(o.heading)}</h2>
           <p>
-            Please read my <button class="link-inline" onclick="go('tos')">ToS</button> first so we can avoid misunderstandings ♡<br/>
+            Please read my <button class="link-inline" data-go="tos">ToS</button> first so we can avoid misunderstandings ♡<br/>
             ${esc(o.introText)}
           </p>
           <div class="dm-grid">
@@ -1367,12 +1439,19 @@
       `;
     }
 
-    function renderAll() {
-      applyDesign();
+    function renderContentPanels() {
       renderHome();
       renderTos();
       renderPrice();
       renderOrder();
+    }
+
+    function renderAll() {
+      applyDesign();
+      renderContentPanels();
+      lastContentSig = JSON.stringify({
+        status: DATA.status, home: DATA.home, tos: DATA.tos, price: DATA.price, order: DATA.order
+      });
     }
 
     function go(tab, push = true) {
@@ -1387,6 +1466,8 @@
       }
       if (window.self === window.top && history.replaceState) {
         history.replaceState(null, '', '#' + tab);
+      } else if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'IHSADIH_TAB_CHANGED', tab }, '*');
       }
       document.getElementById('backBtn').disabled = idx <= 0;
       document.getElementById('fwdBtn').disabled  = idx >= hist.length - 1;
@@ -1401,10 +1482,33 @@
       p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
     });
 
+    document.getElementById('btnMinDot').addEventListener('click', () => document.getElementById('win').classList.toggle('collapsed'));
+    document.getElementById('btnMaxDot').addEventListener('click', () => document.getElementById('win').classList.toggle('wide'));
     document.getElementById('btnCloseDot').addEventListener('click', () => {
       const w = document.getElementById('win');
       w.classList.remove('nudge'); void w.offsetWidth; w.classList.add('nudge');
       showToast((DATA.status.urlHost || 'ihsadih.art') + ' stays open 🕷');
+    });
+
+    // Global click delegation for data-go, data-select-type, data-lb & placeholder links
+    document.addEventListener('click', e => {
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) { go(goBtn.dataset.go); return; }
+
+      const selBtn = e.target.closest('[data-select-type]');
+      if (selBtn) { selectCalcType(selBtn.dataset.selectType); return; }
+
+      const lbEl = e.target.closest('[data-lb]');
+      if (lbEl) { openLb(Number(lbEl.dataset.lb)); return; }
+
+      const a = e.target.closest('a[href]');
+      if (a) {
+        const href = (a.getAttribute('href') || '').trim();
+        if (!href || href === '#' || href === 'https://' || href === 'http://') {
+          e.preventDefault();
+          showToast('Link URL is not set yet');
+        }
+      }
     });
 
     // Cursor spotlight + click ripple
@@ -1489,8 +1593,11 @@
     window.addEventListener('pointerup', () => { if (dragging) { dragging = false; lbStage.classList.remove('dragging'); } });
     lbStage.addEventListener('click', e => {
       if (e.target.closest('.lb-nav') || moved) return;
-      if (scale === 1) scale = 2; else { scale = 1; tx = 0; ty = 0; }
-      applyTransform();
+      if (e.target === lbStage) { closeLb(); return; }
+      if (e.target === lbImg) {
+        if (scale === 1) scale = 2; else { scale = 1; tx = 0; ty = 0; }
+        applyTransform();
+      }
     });
     document.addEventListener('keydown', e => {
       if (!lb.classList.contains('open')) return;
@@ -1538,19 +1645,20 @@
     }
 
     function drawBg(time) {
+      bgRaf = null;
       bgCtx.clearRect(0, 0, bgW, bgH);
       const t = time * 0.00035;
       const [ar, ag, ab] = hexToRgb(DATA.design?.accentColor);
 
       const g1x = bgW * (0.18 + Math.sin(t) * 0.06), g1y = bgH * (0.20 + Math.cos(t * 0.8) * 0.06);
       const grad1 = bgCtx.createRadialGradient(g1x, g1y, 0, g1x, g1y, Math.max(bgW, bgH) * 0.52);
-      grad1.addColorStop(0, `rgba(${ar},${ag},${ab},0.14)`);
+      grad1.addColorStop(0, `rgba(${ar},${ag},${ab},0.18)`);
       grad1.addColorStop(1, 'rgba(8,8,10,0)');
       bgCtx.fillStyle = grad1; bgCtx.fillRect(0, 0, bgW, bgH);
 
       const g2x = bgW * (0.82 + Math.cos(t * 0.9) * 0.05), g2y = bgH * (0.80 + Math.sin(t * 0.7) * 0.05);
       const grad2 = bgCtx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(bgW, bgH) * 0.42);
-      grad2.addColorStop(0, 'rgba(56,232,144,0.055)');
+      grad2.addColorStop(0, 'rgba(56,232,144,0.075)');
       grad2.addColorStop(1, 'rgba(8,8,10,0)');
       bgCtx.fillStyle = grad2; bgCtx.fillRect(0, 0, bgW, bgH);
 
@@ -1560,54 +1668,63 @@
         if (n.y < -30) n.y = bgH + 30; if (n.y > bgH + 30) n.y = -30;
       }
 
-      const maxD = 175;
-      bgCtx.lineWidth = 0.8;
+      const maxD = 185;
+      bgCtx.lineWidth = 1.0;
       for (let i = 0; i < bgNodes.length; i++) {
         const a = bgNodes[i];
         for (let j = i + 1; j < bgNodes.length; j++) {
           const b = bgNodes[j];
           const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
           if (d2 < maxD * maxD) {
-            const al = (1 - Math.sqrt(d2) / maxD) * 0.2;
+            const al = (1 - Math.sqrt(d2) / maxD) * 0.28;
             bgCtx.strokeStyle = (a.emerald && b.emerald) ? `rgba(56,232,144,${al.toFixed(3)})` : `rgba(${ar},${ag},${ab},${al.toFixed(3)})`;
             bgCtx.beginPath(); bgCtx.moveTo(a.x, a.y); bgCtx.lineTo(b.x, b.y); bgCtx.stroke();
           }
         }
         if (bgMouse.active) {
           const md = Math.hypot(a.x - bgMouse.x, a.y - bgMouse.y);
-          if (md < 195) {
-            const al = (1 - md / 195) * 0.35;
-            bgCtx.strokeStyle = a.emerald ? `rgba(56,232,144,${al.toFixed(3)})` : `rgba(${Math.min(255,ar+35)},${Math.min(255,ag+35)},${Math.min(255,ab+35)},${al.toFixed(3)})`;
+          if (md < 210) {
+            const al = (1 - md / 210) * 0.44;
+            bgCtx.strokeStyle = a.emerald ? `rgba(56,232,144,${al.toFixed(3)})` : `rgba(${Math.min(255,ar+40)},${Math.min(255,ag+40)},${Math.min(255,ab+40)},${al.toFixed(3)})`;
             bgCtx.beginPath(); bgCtx.moveTo(a.x, a.y); bgCtx.lineTo(bgMouse.x, bgMouse.y); bgCtx.stroke();
           }
         }
       }
 
       for (const n of bgNodes) {
-        const pulse = 0.45 + 0.45 * Math.sin(time * 0.0018 + n.phase);
-        bgCtx.fillStyle = n.emerald ? `rgba(56,232,144,${(0.28 + pulse * 0.35).toFixed(3)})` : `rgba(${Math.min(255,ar+30)},${Math.min(255,ag+30)},${Math.min(255,ab+30)},${(0.22 + pulse * 0.3).toFixed(3)})`;
-        bgCtx.beginPath(); bgCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2); bgCtx.fill();
+        const pulse = 0.5 + 0.5 * Math.sin(time * 0.0018 + n.phase);
+        bgCtx.fillStyle = n.emerald ? `rgba(56,232,144,${(0.35 + pulse * 0.4).toFixed(3)})` : `rgba(${Math.min(255,ar+40)},${Math.min(255,ag+40)},${Math.min(255,ab+40)},${(0.28 + pulse * 0.36).toFixed(3)})`;
+        bgCtx.beginPath(); bgCtx.arc(n.x, n.y, n.r * 1.15, 0, Math.PI * 2); bgCtx.fill();
       }
 
-      if (bgUserOn && bgCurMode === 'web') bgRaf = requestAnimationFrame(drawBg);
+      if (bgUserOn && (bgCurMode === 'web' || bgCurMode === 'both')) {
+        bgRaf = requestAnimationFrame(drawBg);
+      }
     }
 
     function updateBackgroundMode(mode, gifUrl) {
-      bgCurMode = mode;
-      if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = null; }
-      if (mode === 'gif' && gifUrl) {
-        bgGifEl.src = gifUrl;
-        bgGifEl.style.display = bgUserOn ? 'block' : 'none';
-        bgCanvas.classList.add('hidden');
-      } else if (mode === 'web') {
-        bgGifEl.style.display = 'none';
-        bgCanvas.classList.toggle('hidden', !bgUserOn);
-        if (bgUserOn) bgRaf = requestAnimationFrame(drawBg);
+      bgCurMode = mode || 'web';
+      const wantsWeb = (bgCurMode === 'web' || bgCurMode === 'both') && bgUserOn;
+      const wantsGif = (bgCurMode === 'gif' || bgCurMode === 'both') && !!gifUrl && bgUserOn;
+
+      if (gifUrl) {
+        if (bgGifEl._curSrc !== gifUrl) {
+          bgGifEl.src = gifUrl;
+          bgGifEl._curSrc = gifUrl;
+        }
       } else {
-        bgGifEl.style.display = 'none';
-        bgCanvas.classList.add('hidden');
+        bgGifEl._curSrc = '';
       }
-      bgToggle.textContent = (bgUserOn && mode !== 'solid') ? 'bg: on' : 'bg: off';
+      bgGifEl.style.display = wantsGif ? 'block' : 'none';
+
+      bgCanvas.classList.toggle('hidden', !wantsWeb);
+      if (wantsWeb) {
+        if (!bgRaf) bgRaf = requestAnimationFrame(drawBg);
+      } else if (bgRaf) {
+        cancelAnimationFrame(bgRaf);
+        bgRaf = null;
+      }
+      bgToggle.textContent = (bgUserOn && bgCurMode !== 'solid') ? 'bg: on' : 'bg: off';
     }
 
     window.addEventListener('resize', resizeBg);
@@ -1622,24 +1739,95 @@
     // ================= LIVE STUDIO PREVIEW SYNC (postMessage) =================
     window.addEventListener('message', e => {
       if (!e.data || e.data.type !== 'IHSADIH_PREVIEW') return;
+      studioControlled = true;
       if (e.data.data) {
-        DATA = e.data.data;
-        renderAll();
+        DATA = normalizeData(e.data.data);
+        applyDesign();
+        const sig = JSON.stringify({
+          status: DATA.status, home: DATA.home, tos: DATA.tos, price: DATA.price, order: DATA.order
+        });
+        if (sig !== lastContentSig) {
+          lastContentSig = sig;
+          renderContentPanels();
+        }
       }
       if (e.data.tab && paths[e.data.tab]) {
         go(e.data.tab, false);
       }
     });
 
-    // ================= BOOT: LOAD site-data.json =================
+    function readIdbPendingFiles() {
+      return new Promise(resolve => {
+        if (!window.indexedDB) return resolve(new Map());
+        try {
+          const req = indexedDB.open('ihsadih_studio_db', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'path' });
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('files')) { db.close(); return resolve(new Map()); }
+              const tx = db.transaction('files', 'readonly');
+              const getAll = tx.objectStore('files').getAll();
+              getAll.onsuccess = () => {
+                const map = new Map();
+                for (const item of getAll.result || []) {
+                  if (item?.path && item?.dataUrl) map.set(item.path, item.dataUrl);
+                }
+                db.close();
+                resolve(map);
+              };
+              getAll.onerror = () => { db.close(); resolve(new Map()); };
+            } catch (_) { resolve(new Map()); }
+          };
+          req.onerror = () => resolve(new Map());
+        } catch (_) { resolve(new Map()); }
+      });
+    }
+
+    // ================= BOOT: LOAD site-data.json OR ?preview=1 =================
     (async function boot() {
-      try {
-        const res = await fetch('site-data.json?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) DATA = await res.json();
-      } catch (_) { /* offline file:// uses FALLBACK_DATA */ }
-      renderAll();
+      const params = new URLSearchParams(location.search);
+      if (params.get('preview') === '1') {
+        try {
+          const rawDraft = localStorage.getItem('ihsadih_studio_draft_v1');
+          if (rawDraft) {
+            const draft = normalizeData(JSON.parse(rawDraft));
+            const fileMap = await readIdbPendingFiles();
+            const sub = src => {
+              if (!src) return src;
+              const clean = src.split('?')[0];
+              return fileMap.get(clean) || src;
+            };
+            draft.design.customBgImage = sub(draft.design.customBgImage);
+            draft.home.mascotSrc = sub(draft.home.mascotSrc);
+            (draft.price.categories || []).forEach(c => {
+              c.images = (c.images || []).map(sub);
+            });
+            if (draft.price.modelsBanner) {
+              draft.price.modelsBanner.image = sub(draft.price.modelsBanner.image);
+            }
+            DATA = draft;
+          }
+        } catch (_) {}
+      } else {
+        try {
+          const res = await fetch('site-data.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const fetched = await res.json();
+            if (!studioControlled) DATA = normalizeData(fetched);
+          }
+        } catch (_) { /* offline file:// uses FALLBACK_DATA */ }
+      }
+
+      if (!studioControlled || !lastContentSig) renderAll();
       const initHash = location.hash.replace('#', '');
       if (paths[initHash]) go(initHash, false);
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'IHSADIH_READY' }, '*');
+      }
     })();
   </script>
 </body>
