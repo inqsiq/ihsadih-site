@@ -50,16 +50,48 @@
       align-items: center;
       justify-content: center;
       padding: 36px 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fullscreen subtle IhSadih silk-web / ambient canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.4s ease;
+    }
+    #bgCanvas.hidden { opacity: 0; }
+
+    #customBgGif {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      filter: blur(2px) saturate(0.85);
+      display: none;
     }
 
     /* ================= BROWSER WINDOW ================= */
     .window {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 1120px;
-      background: var(--win);
-      border: 1px solid var(--line);
+      background: rgba(17, 17, 21, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.78), 0 0 80px rgba(164, 100, 161, 0.07);
       overflow: hidden;
       transition: max-width 0.3s ease, transform 0.2s ease;
     }
@@ -978,6 +1010,24 @@
       color: var(--dim);
     }
 
+    .statusbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .fx-toggle {
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .fx-toggle:hover { color: var(--text); border-color: var(--accent); }
+
     /* ================= FULLSCREEN ZOOMABLE LIGHTBOX ================= */
     .lightbox {
       position: fixed;
@@ -1111,6 +1161,9 @@
   </style>
 </head>
 <body>
+
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <img id="customBgGif" alt="" aria-hidden="true" />
 
   <main class="window" id="win">
     <!-- Tab Bar -->
@@ -1587,7 +1640,10 @@
     <!-- Minimal Status Bar -->
     <footer class="statusbar">
       <span>© IhSadih. All rights reserved¿</span>
-      <span>GMT+8</span>
+      <span class="statusbar-right">
+        <button class="fx-toggle" id="bgToggle" title="Toggle background animation">bg: on</button>
+        <span>GMT+8</span>
+      </span>
     </footer>
   </main>
 
@@ -1621,6 +1677,7 @@
     const EUR_TO_RUB       = 105;   // approximate rate for RUB preview
     const EUR_TO_USD       = 1.08;  // approximate rate for USD preview
     const NSFW_EXTRA_PCT   = 0;     // set e.g. 20 if you want +20% for NSFW
+    const CUSTOM_BG_GIF    = "";    // optional: e.g. "assets/images/bg.gif" to use a custom GIF background
     // =========================================================
 
     const paths = { home: '/home', tos: '/tos', price: '/price', order: '/order' };
@@ -2077,6 +2134,156 @@
     // Restore tab from URL hash (#tos, #price, #order)
     const initHash = location.hash.replace('#', '');
     if (paths[initHash]) go(initHash, false);
+
+    // ================= IHSADIH MINIMALIST SILK-WEB BACKGROUND =================
+    (function initSpiderWebBg() {
+      const canvas = document.getElementById('bgCanvas');
+      const gifEl  = document.getElementById('customBgGif');
+      const toggle = document.getElementById('bgToggle');
+
+      if (CUSTOM_BG_GIF) {
+        gifEl.src = CUSTOM_BG_GIF;
+        gifEl.style.display = 'block';
+        canvas.style.display = 'none';
+        toggle.addEventListener('click', () => {
+          const on = gifEl.style.display === 'none';
+          gifEl.style.display = on ? 'block' : 'none';
+          toggle.textContent = on ? 'bg: on' : 'bg: off';
+        });
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, dpr = 1;
+      let running = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let rafId = null;
+      const mouse = { x: -9999, y: -9999, active: false };
+      let nodes = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width  = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(26, Math.min(62, Math.floor((W * H) / 26000)));
+        nodes = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
+          r: 1.1 + Math.random() * 1.4,
+          // Mostly soft IhSadih violet, rare emerald eye-sparkle
+          emerald: i % 7 === 0,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function draw(time) {
+        ctx.clearRect(0, 0, W, H);
+        const t = time * 0.00035;
+
+        // Subtle breathing ambient aura (violet top-left, whisper emerald bottom-right)
+        const g1x = W * (0.18 + Math.sin(t) * 0.06);
+        const g1y = H * (0.20 + Math.cos(t * 0.8) * 0.06);
+        const grad1 = ctx.createRadialGradient(g1x, g1y, 0, g1x, g1y, Math.max(W, H) * 0.52);
+        grad1.addColorStop(0, 'rgba(164, 100, 161, 0.13)');
+        grad1.addColorStop(1, 'rgba(8, 8, 10, 0)');
+        ctx.fillStyle = grad1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2x = W * (0.82 + Math.cos(t * 0.9) * 0.05);
+        const g2y = H * (0.80 + Math.sin(t * 0.7) * 0.05);
+        const grad2 = ctx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(W, H) * 0.42);
+        grad2.addColorStop(0, 'rgba(56, 232, 144, 0.055)');
+        grad2.addColorStop(1, 'rgba(8, 8, 10, 0)');
+        ctx.fillStyle = grad2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Move nodes gently
+        for (const n of nodes) {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < -30) n.x = W + 30;
+          if (n.x > W + 30) n.x = -30;
+          if (n.y < -30) n.y = H + 30;
+          if (n.y > H + 30) n.y = -30;
+        }
+
+        // Delicate silk-web connections between nearby nodes
+        const maxDist = 175;
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < maxDist * maxDist) {
+              const alpha = (1 - Math.sqrt(d2) / maxDist) * 0.19;
+              ctx.strokeStyle = (a.emerald && b.emerald)
+                ? `rgba(56, 232, 144, ${alpha.toFixed(3)})`
+                : `rgba(184, 118, 206, ${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+          // Subtle web threads reaching toward cursor
+          if (mouse.active) {
+            const mdx = a.x - mouse.x, mdy = a.y - mouse.y;
+            const md = Math.hypot(mdx, mdy);
+            if (md < 195) {
+              const alpha = (1 - md / 195) * 0.34;
+              ctx.strokeStyle = a.emerald
+                ? `rgba(56, 232, 144, ${alpha.toFixed(3)})`
+                : `rgba(210, 145, 235, ${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Soft pulsing silk nodes
+        for (const n of nodes) {
+          const pulse = 0.45 + 0.45 * Math.sin(time * 0.0018 + n.phase);
+          ctx.fillStyle = n.emerald
+            ? `rgba(56, 232, 144, ${(0.28 + pulse * 0.35).toFixed(3)})`
+            : `rgba(205, 148, 224, ${(0.22 + pulse * 0.30).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (running) rafId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+      window.addEventListener('pointerleave', () => { mouse.active = false; });
+
+      toggle.textContent = running ? 'bg: on' : 'bg: off';
+      toggle.addEventListener('click', () => {
+        running = !running;
+        toggle.textContent = running ? 'bg: on' : 'bg: off';
+        canvas.classList.toggle('hidden', !running);
+        if (running) rafId = requestAnimationFrame(draw);
+        else if (rafId) cancelAnimationFrame(rafId);
+      });
+
+      resize();
+      if (running) rafId = requestAnimationFrame(draw);
+      else canvas.classList.add('hidden');
+    })();
   </script>
 </body>
 </html>
