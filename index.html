@@ -19,6 +19,9 @@
       --bg: #08080a;
       --win: #111115;
       --win-alpha: 0.86;
+      --win-blur: 18px;
+      --bg-gif-opacity: 0.55;
+      --bg-gif-blur: 0px;
       --win-max: 1120px;
       --win-radius: 16px;
       --mascot-size: 230px;
@@ -76,8 +79,9 @@
       object-fit: cover;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.28;
-      filter: blur(1.5px) saturate(0.9);
+      opacity: var(--bg-gif-opacity);
+      filter: blur(var(--bg-gif-blur));
+      transition: opacity 0.2s ease, filter 0.2s ease;
       display: none;
     }
 
@@ -88,8 +92,8 @@
       width: 100%;
       max-width: var(--win-max);
       background: rgba(17, 17, 21, var(--win-alpha));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(var(--win-blur));
+      -webkit-backdrop-filter: blur(var(--win-blur));
       border: 1px solid rgba(255, 255, 255, 0.085);
       border-radius: var(--win-radius);
       box-shadow: 0 34px 90px rgba(0, 0, 0, 0.78), 0 0 80px color-mix(in srgb, var(--accent) 12%, transparent);
@@ -169,7 +173,7 @@
       align-items: flex-end;
       gap: 18px;
       padding: 13px 18px 0 20px;
-      background: rgba(13, 13, 17, 0.92);
+      background: rgba(13, 13, 17, calc(var(--win-alpha) * 0.92));
       border-bottom: 1px solid var(--line);
       user-select: none;
     }
@@ -216,7 +220,7 @@
     }
     .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.025); }
     .tab.active {
-      background: rgba(17, 17, 21, 0.96);
+      background: rgba(17, 17, 21, calc(var(--win-alpha) * 0.96));
       color: #fff;
       border-color: var(--line);
       margin-bottom: -1px;
@@ -237,7 +241,7 @@
       align-items: center;
       gap: 12px;
       padding: 10px 18px;
-      background: rgba(17, 17, 21, 0.65);
+      background: rgba(17, 17, 21, calc(var(--win-alpha) * 0.72));
       border-bottom: 1px solid var(--line);
     }
     .nav-btns { display: flex; gap: 4px; }
@@ -256,7 +260,7 @@
 
     .urlbar {
       flex: 1; height: 34px; padding: 0 14px;
-      border-radius: 9px; background: rgba(11, 11, 15, 0.85);
+      border-radius: 9px; background: rgba(11, 11, 15, calc(var(--win-alpha) * 0.85));
       border: 1px solid #1e1e26;
       display: flex; align-items: center; gap: 9px;
       font-family: var(--mono); font-size: 0.84rem; color: var(--dim);
@@ -602,7 +606,7 @@
     /* ================= STATUS BAR ================= */
     .statusbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 20px; background: rgba(13, 13, 17, 0.92);
+      padding: 10px 20px; background: rgba(13, 13, 17, calc(var(--win-alpha) * 0.92));
       border-top: 1px solid var(--line); font-family: var(--mono);
       font-size: 0.76rem; color: var(--dim);
     }
@@ -775,7 +779,7 @@
     };
 
     const FALLBACK_DATA = {
-      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, bgMode: 'web', customBgImage: '', borderRadius: 16 },
+      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 18, bgMode: 'web', customBgImage: '', customBgOpacity: 0.55, customBgBlur: 0, borderRadius: 16 },
       status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
       home: {
         mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
@@ -888,6 +892,9 @@
       const root = document.documentElement;
       root.style.setProperty('--win-max', (d.windowMaxWidth || 1120) + 'px');
       root.style.setProperty('--win-alpha', d.windowOpacity ?? 0.86);
+      root.style.setProperty('--win-blur', (d.windowBlur ?? 18) + 'px');
+      root.style.setProperty('--bg-gif-opacity', d.customBgOpacity ?? 0.55);
+      root.style.setProperty('--bg-gif-blur', (d.customBgBlur ?? 0) + 'px');
       root.style.setProperty('--win-radius', (d.borderRadius ?? 16) + 'px');
       root.style.setProperty('--mascot-size', (d.mascotSize || 230) + 'px');
       root.style.setProperty('--accent', d.accentColor || '#a464a1');

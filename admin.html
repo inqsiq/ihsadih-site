@@ -519,7 +519,7 @@
   <script>
     // ================= FALLBACK DATA (synced with site-data.json) =================
     const FALLBACK_DATA = {
-      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, bgMode: 'web', customBgImage: '', borderRadius: 16 },
+      design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 18, bgMode: 'web', customBgImage: '', customBgOpacity: 0.55, customBgBlur: 0, borderRadius: 16 },
       status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
       home: {
         mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
@@ -831,6 +831,29 @@
         </div>
 
         <div class="sec">
+          <div class="sec-head"><div class="sec-title">🪟 Окошко и прозрачность</div></div>
+          <div class="field">
+            <div class="lbl"><span>Непрозрачность окна (фон сквозь окно)</span><span class="val" id="vOp">${Math.round((d.windowOpacity ?? 0.86) * 100)}%</span></div>
+            <input type="range" id="rOp" min="0" max="1" step="0.02" value="${d.windowOpacity ?? 0.86}" />
+            <div class="presets" style="margin-top:4px;">
+              <button class="preset-chip" data-op="0.25">Стекло 25%</button>
+              <button class="preset-chip" data-op="0.55">Полупрозр. 55%</button>
+              <button class="preset-chip" data-op="0.86">Стандарт 86%</button>
+              <button class="preset-chip" data-op="1">Плотное 100%</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Размытие за окном (Blur)</span><span class="val" id="vBlur">${d.windowBlur ?? 18}px</span></div>
+            <input type="range" id="rBlur" min="0" max="36" step="1" value="${d.windowBlur ?? 18}" />
+            <p class="hint-text">0px — заднюю картинку видно идеально чётко; 18–30px — эффект матового стекла.</p>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Скругление углов</span><span class="val" id="vRad">${d.borderRadius ?? 16}px</span></div>
+            <input type="range" id="rRad" min="0" max="28" step="1" value="${d.borderRadius ?? 16}" />
+          </div>
+        </div>
+
+        <div class="sec">
           <div class="sec-head"><div class="sec-title">📐 Размеры и масштаб</div></div>
           <div class="field">
             <div class="lbl"><span>Ширина окна</span><span class="val" id="vWinW">${d.windowMaxWidth}px</span></div>
@@ -843,14 +866,6 @@
           <div class="field">
             <div class="lbl"><span>Размер маскота</span><span class="val" id="vMascot">${d.mascotSize}px</span></div>
             <input type="range" id="rMascot" min="140" max="290" step="5" value="${d.mascotSize}" />
-          </div>
-          <div class="field">
-            <div class="lbl"><span>Плотность стекла окна</span><span class="val" id="vOp">${Math.round(d.windowOpacity * 100)}%</span></div>
-            <input type="range" id="rOp" min="0.55" max="1" step="0.02" value="${d.windowOpacity}" />
-          </div>
-          <div class="field">
-            <div class="lbl"><span>Скругление углов</span><span class="val" id="vRad">${d.borderRadius}px</span></div>
-            <input type="range" id="rRad" min="0" max="28" step="1" value="${d.borderRadius}" />
           </div>
         </div>
 
@@ -865,6 +880,14 @@
             <div class="dropzone" id="dzCustomBg">
               <strong>Перетащи GIF / картинку на фон</strong>
               <span>Анимация GIF полностью сохранится</span>
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Яркость фоновой картинки</span><span class="val" id="vBgOp">${Math.round((d.customBgOpacity ?? 0.55) * 100)}%</span></div>
+              <input type="range" id="rBgOp" min="0.1" max="1" step="0.02" value="${d.customBgOpacity ?? 0.55}" />
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Размытие самого фона</span><span class="val" id="vBgBlur">${d.customBgBlur ?? 0}px</span></div>
+              <input type="range" id="rBgBlur" min="0" max="12" step="0.5" value="${d.customBgBlur ?? 0}" />
             </div>
             <div class="field">
               <div class="lbl"><span>Или прямая ссылка / путь</span></div>
@@ -912,7 +935,18 @@
       bindRange('rFont', 'vFont', 'fontScale', v => v.toFixed(2) + '×');
       bindRange('rMascot', 'vMascot', 'mascotSize', v => v + 'px');
       bindRange('rOp', 'vOp', 'windowOpacity', v => Math.round(v * 100) + '%');
+      bindRange('rBlur', 'vBlur', 'windowBlur', v => v + 'px');
       bindRange('rRad', 'vRad', 'borderRadius', v => v + 'px');
+
+      sidebarBody.querySelectorAll('[data-op]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushUndo();
+          d.windowOpacity = Number(btn.dataset.op);
+          document.getElementById('rOp').value = d.windowOpacity;
+          document.getElementById('vOp').textContent = Math.round(d.windowOpacity * 100) + '%';
+          markDirty();
+        });
+      });
 
       sidebarBody.querySelectorAll('[data-bgmode]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -931,6 +965,8 @@
           renderDesignTab(); markDirty();
           showToast('🎞 Фон загружен в превью!');
         });
+        bindRange('rBgOp', 'vBgOp', 'customBgOpacity', v => Math.round(v * 100) + '%');
+        bindRange('rBgBlur', 'vBgBlur', 'customBgBlur', v => v + 'px');
         document.getElementById('dBgGifUrl').addEventListener('input', e => { d.customBgImage = e.target.value; markDirty(); });
         const clearBtn = document.getElementById('btnClearBgGif');
         if (clearBtn) clearBtn.addEventListener('click', () => { pushUndo(); d.customBgImage = ''; renderDesignTab(); markDirty(); });
