@@ -37,7 +37,8 @@
     html { font-size: 16px; }
 
     html, body {
-      min-height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
@@ -263,10 +264,13 @@
     /* ================= VIEWPORT ================= */
     .viewport {
       padding: 54px 52px 48px;
-      min-height: 490px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .panel { display: none; animation: fadeIn 0.24s ease; }
+    .panel { display: none; width: 100%; animation: fadeIn 0.24s ease; }
     .panel.active { display: block; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(5px); }
