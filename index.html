@@ -27,7 +27,7 @@
       --muted: #a1a1b0;
       --dim: #686878;
       --accent: #a464a1;
-      --accent-soft: rgba(164, 100, 161, 0.22);
+      --accent-glow: rgba(184, 108, 214, 0.28);
       --font: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, monospace;
     }
@@ -60,32 +60,55 @@
       border-radius: 16px;
       box-shadow: 0 34px 90px rgba(0, 0, 0, 0.78);
       overflow: hidden;
-      transition: max-width 0.3s ease;
+      transition: max-width 0.3s ease, transform 0.2s ease;
     }
 
     .window.wide { max-width: 1320px; }
     .window.collapsed .viewport,
     .window.collapsed .statusbar { display: none; }
 
-    /* Minimalist cursor-tracking spotlight effect for interactive controls */
+    @keyframes winNudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .window.nudge { animation: winNudge 0.26s ease; }
+
+    /* Minimalist cursor-tracking spotlight + radial click ripple */
     .fx-btn {
       position: relative;
       overflow: hidden;
       --mx: 50%;
       --my: 50%;
-      transition: transform 0.16s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.2s ease, box-shadow 0.22s ease;
+      transition: transform 0.16s cubic-bezier(.22,.8,.36,1), border-color 0.22s ease, background-color 0.22s ease, color 0.2s ease, box-shadow 0.22s ease;
     }
     .fx-btn::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(140px circle at var(--mx) var(--my), rgba(196, 134, 214, 0.22), transparent 70%);
+      background: radial-gradient(150px circle at var(--mx) var(--my), rgba(196, 134, 214, 0.22), transparent 70%);
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.24s ease;
       pointer-events: none;
     }
     .fx-btn:hover::before { opacity: 1; }
-    .fx-btn:active { transform: scale(0.985) translateY(0); }
+    .fx-btn:active { transform: scale(0.975); }
+
+    /* Crisp minimalist click ripple */
+    .ripple-ring {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(210, 152, 232, 0.36) 0%, rgba(164, 100, 161, 0.12) 55%, transparent 72%);
+      border: 1px solid rgba(210, 152, 232, 0.35);
+      pointer-events: none;
+      animation: rippleOut 0.52s cubic-bezier(.16,.84,.44,1) forwards;
+      z-index: 2;
+    }
+    @keyframes rippleOut {
+      0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
 
     /* Subtle diagonal glass sheen for primary buttons */
     .fx-sheen::after {
@@ -100,6 +123,14 @@
       pointer-events: none;
     }
     .fx-sheen:hover::after { left: 140%; }
+
+    /* Subtle tactile pop for changing calculator values */
+    @keyframes valuePop {
+      0%   { transform: scale(0.95); opacity: 0.55; }
+      55%  { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-anim { animation: valuePop 0.24s cubic-bezier(.22,.8,.36,1); }
 
     /* Tab Bar */
     .tabbar {
@@ -126,9 +157,10 @@
       border: none;
       background: #2c2c35;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.18s ease;
+      transition: background 0.2s ease, transform 0.16s ease;
     }
-    .dot:hover { transform: scale(1.14); }
+    .dot:hover { transform: scale(1.16); }
+    .dot:active { transform: scale(0.9); }
     .dot.d-close:hover { background: #dc5c6c; }
     .dot.d-min:hover   { background: #d4aa4f; }
     .dot.d-max:hover   { background: #4cb37a; }
@@ -158,6 +190,7 @@
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
       transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
     .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.025); }
@@ -205,6 +238,7 @@
       transition: all 0.18s ease;
     }
     .nav-btn:hover:not(:disabled) { color: #fff; background: var(--surface); border-color: var(--line); }
+    .nav-btn:active:not(:disabled) { transform: scale(0.92); }
     .nav-btn:disabled { opacity: 0.25; cursor: default; }
     .nav-btn.spin svg { animation: spin 0.45s ease; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -307,7 +341,6 @@
       gap: 30px;
     }
 
-    /* Single Color Focal Point: Shimmering Status */
     .status-block {
       display: flex;
       flex-direction: column;
@@ -356,7 +389,6 @@
       letter-spacing: 0.08em;
     }
 
-    /* Minimal Monochrome Social Icons */
     .socials {
       display: flex;
       flex-wrap: wrap;
@@ -385,7 +417,6 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
-    /* Tooltip */
     .icon-wrap { position: relative; display: inline-flex; }
     .icon-tip {
       position: absolute;
@@ -410,7 +441,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Clean YCH Pills */
     .ych-row {
       display: flex;
       flex-wrap: wrap;
@@ -513,7 +543,6 @@
       color: var(--dim);
     }
 
-    /* Currency Switcher (EUR / RUB / USD) */
     .curr-switch {
       display: inline-flex;
       padding: 4px;
@@ -532,13 +561,13 @@
       font-family: var(--mono);
       font-size: 0.84rem;
       cursor: pointer;
-      transition: all 0.18s ease;
     }
     .curr-btn:hover { color: #fff; }
     .curr-btn.active {
       background: var(--surface-2);
       border-color: var(--accent);
       color: #fff;
+      box-shadow: 0 0 14px rgba(164, 100, 161, 0.22);
     }
 
     .calc-grid {
@@ -548,9 +577,7 @@
       align-items: start;
     }
 
-    .calc-group {
-      margin-bottom: 22px;
-    }
+    .calc-group { margin-bottom: 22px; }
     .calc-group:last-child { margin-bottom: 0; }
 
     .calc-label {
@@ -585,19 +612,11 @@
     .type-opt:hover { border-color: var(--line-hover); background: var(--surface-2); }
     .type-opt.active {
       border-color: var(--accent);
-      background: rgba(164, 100, 161, 0.13);
+      background: rgba(164, 100, 161, 0.14);
+      box-shadow: 0 0 0 1px rgba(164, 100, 161, 0.25) inset;
     }
-    .type-opt .t-title {
-      font-size: 1rem;
-      font-weight: 500;
-      display: block;
-    }
-    .type-opt .t-sub {
-      font-size: 0.8rem;
-      color: var(--dim);
-      display: block;
-      margin-top: 2px;
-    }
+    .type-opt .t-title { font-size: 1rem; font-weight: 500; display: block; }
+    .type-opt .t-sub { font-size: 0.8rem; color: var(--dim); display: block; margin-top: 2px; }
     .type-opt .t-price {
       font-family: var(--mono);
       font-size: 0.94rem;
@@ -612,12 +631,7 @@
       text-decoration: line-through;
     }
 
-    /* Options / Steppers / Toggles */
-    .opt-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
 
     .opt-row {
       display: flex;
@@ -628,19 +642,11 @@
       border-radius: 10px;
       background: var(--surface);
       border: 1px solid var(--line);
+      flex-wrap: wrap;
     }
 
-    .opt-info strong {
-      display: block;
-      font-size: 0.96rem;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .opt-info small {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--dim);
-    }
+    .opt-info strong { display: block; font-size: 0.96rem; font-weight: 500; color: var(--text); }
+    .opt-info small { display: block; font-size: 0.82rem; color: var(--dim); }
 
     .stepper {
       display: inline-flex;
@@ -663,22 +669,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
     .step-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
+    .step-btn:active:not(:disabled) { transform: scale(0.88); }
     .step-btn:disabled { opacity: 0.25; cursor: default; }
     .step-val {
       min-width: 24px;
       text-align: center;
       font-family: var(--mono);
       font-size: 0.94rem;
+      display: inline-block;
     }
 
-    .seg-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .seg-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .seg-btn {
       padding: 7px 13px;
       border-radius: 8px;
@@ -691,8 +695,9 @@
     .seg-btn:hover { color: #fff; border-color: var(--line-hover); }
     .seg-btn.active {
       border-color: var(--accent);
-      background: rgba(164, 100, 161, 0.16);
+      background: rgba(164, 100, 161, 0.2);
       color: #fff;
+      box-shadow: 0 0 12px rgba(164, 100, 161, 0.2);
     }
 
     /* Sticky Summary Panel */
@@ -704,7 +709,9 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      transition: border-color 0.25s ease;
     }
+    .summary-box.flash { border-color: var(--accent); }
 
     .sum-lines {
       display: flex;
@@ -725,12 +732,9 @@
       color: var(--text);
       white-space: nowrap;
     }
+    .sum-line.tag-nsfw span:last-child { color: #f19ab4; }
 
-    .sum-total-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .sum-total-wrap { display: flex; flex-direction: column; gap: 4px; }
     .sum-total-label {
       font-family: var(--mono);
       font-size: 0.74rem;
@@ -744,24 +748,12 @@
       font-weight: 500;
       color: #fff;
       letter-spacing: -0.02em;
+      transform-origin: left center;
     }
-    .sum-alt {
-      font-family: var(--mono);
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-    .sum-prepay {
-      font-size: 0.84rem;
-      color: var(--dim);
-      margin-top: 2px;
-    }
+    .sum-alt { font-family: var(--mono); font-size: 0.86rem; color: var(--muted); }
+    .sum-prepay { font-size: 0.84rem; color: var(--dim); margin-top: 2px; }
 
-    .sum-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 4px;
-    }
+    .sum-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 
     .btn-primary {
       width: 100%;
@@ -779,6 +771,11 @@
     .btn-primary:hover {
       background: rgba(164, 100, 161, 0.36);
       transform: translateY(-1px);
+    }
+    .btn-primary.copied {
+      border-color: #38e890;
+      background: rgba(56, 232, 144, 0.16);
+      color: #8bf7c0;
     }
 
     .btn-ghost {
@@ -799,11 +796,7 @@
     }
 
     /* ================= EXAMPLES LIST ================= */
-    .price-list {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-    }
+    .price-list { display: flex; flex-direction: column; gap: 32px; }
 
     .price-item {
       padding-bottom: 30px;
@@ -822,30 +815,11 @@
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
-    .p-name {
-      font-size: 1.28rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .p-cost {
-      font-family: var(--mono);
-      font-size: 1.05rem;
-      color: #fff;
-    }
-    .p-old {
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      color: var(--dim);
-      text-decoration: line-through;
-    }
+    .p-name { font-size: 1.28rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+    .p-cost { font-family: var(--mono); font-size: 1.05rem; color: #fff; }
+    .p-old { font-family: var(--mono); font-size: 0.9rem; color: var(--dim); text-decoration: line-through; }
 
-    .p-sub {
-      margin-top: 12px;
-      font-size: 0.88rem;
-      line-height: 1.6;
-      color: var(--dim);
-    }
+    .p-sub { margin-top: 12px; font-size: 0.88rem; line-height: 1.6; color: var(--dim); }
 
     .p-links {
       display: flex;
@@ -872,11 +846,7 @@
     }
     .p-more:hover { color: #fff; border-color: var(--accent); }
 
-    .thumbs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
+    .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .thumbs.two { grid-template-columns: repeat(2, 1fr); }
 
     .thumb {
@@ -945,19 +915,8 @@
       gap: 24px;
     }
 
-    .order h2 {
-      font-size: 1.38rem;
-      font-weight: 400;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-    }
-
-    .order p {
-      font-size: 1.02rem;
-      color: var(--muted);
-      line-height: 1.65;
-      font-weight: 300;
-    }
+    .order h2 { font-size: 1.38rem; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase; }
+    .order p { font-size: 1.02rem; color: var(--muted); line-height: 1.65; font-weight: 300; }
 
     .link-inline {
       background: none;
@@ -969,11 +928,7 @@
     }
     .link-inline:hover { border-color: var(--accent); }
 
-    .dm-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .dm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
     .dm-btn {
       padding: 15px 18px;
@@ -990,11 +945,7 @@
       border-color: var(--accent);
       transform: translateY(-2px);
     }
-    .dm-btn span {
-      font-size: 0.78rem;
-      color: var(--dim);
-      margin-left: 7px;
-    }
+    .dm-btn span { font-size: 0.78rem; color: var(--dim); margin-left: 7px; }
 
     .queue-link {
       padding: 14px 20px;
@@ -1008,11 +959,7 @@
     }
     .queue-link:hover { color: #fff; border-color: var(--accent); background: var(--surface); }
 
-    .bye {
-      font-size: 0.94rem;
-      color: var(--dim);
-      letter-spacing: 0.14em;
-    }
+    .bye { font-size: 0.94rem; color: var(--dim); letter-spacing: 0.14em; }
 
     /* ================= STATUS BAR ================= */
     .statusbar {
@@ -1031,7 +978,7 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 8, 0.96);
+      background: rgba(5, 5, 8, 0.97);
       display: none;
       flex-direction: column;
       z-index: 200;
@@ -1044,20 +991,12 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 22px;
-      background: rgba(12, 12, 16, 0.85);
+      background: rgba(12, 12, 16, 0.9);
       border-bottom: 1px solid var(--line);
       z-index: 2;
     }
-    .lb-info {
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    .lb-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .lb-info { font-family: var(--mono); font-size: 0.84rem; color: var(--muted); }
+    .lb-controls { display: flex; align-items: center; gap: 8px; }
     .lb-btn {
       height: 34px;
       min-width: 34px;
@@ -1084,15 +1023,17 @@
       align-items: center;
       justify-content: center;
       cursor: zoom-in;
+      touch-action: none;
     }
     .lb-stage.zoomed { cursor: grab; }
     .lb-stage.dragging { cursor: grabbing; }
 
+    /* Fill viewport cleanly regardless of source resolution */
     .lb-stage img {
-      max-width: 94vw;
-      max-height: 84vh;
+      height: 82vh;
       width: auto;
-      height: auto;
+      max-width: 92vw;
+      max-height: 84vh;
       object-fit: contain;
       border-radius: 8px;
       transform-origin: center center;
@@ -1110,7 +1051,7 @@
       height: 48px;
       border-radius: 50%;
       border: 1px solid var(--line);
-      background: rgba(18, 18, 24, 0.86);
+      background: rgba(18, 18, 24, 0.88);
       color: #fff;
       font-size: 1.4rem;
       cursor: pointer;
@@ -1130,7 +1071,7 @@
       font-family: var(--mono);
       font-size: 0.74rem;
       color: var(--dim);
-      background: rgba(12, 12, 16, 0.85);
+      background: rgba(12, 12, 16, 0.9);
       border-top: 1px solid var(--line);
     }
 
@@ -1160,6 +1101,7 @@
       .status-row { font-size: 1.45rem; letter-spacing: 0.18em; }
       .tos-cols, .calc-grid, .price-item, .dm-grid, .type-grid { grid-template-columns: 1fr; }
       .models-row { flex-direction: column; text-align: center; }
+      .lb-stage img { height: auto; width: 92vw; max-height: 78vh; }
       .lb-nav { width: 40px; height: 40px; }
     }
   </style>
@@ -1170,15 +1112,15 @@
     <!-- Tab Bar -->
     <header class="tabbar">
       <div class="dots">
-        <button class="dot d-close" title="ihsadih"></button>
+        <button class="dot d-close" id="btnCloseDot" title="Close"></button>
         <button class="dot d-min" title="Collapse" onclick="document.getElementById('win').classList.toggle('collapsed')"></button>
         <button class="dot d-max" title="Wide mode" onclick="document.getElementById('win').classList.toggle('wide')"></button>
       </div>
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="home">Home</button>
-        <button class="tab" data-tab="tos">ToS</button>
-        <button class="tab" data-tab="price">Price</button>
-        <button class="tab" data-tab="order">Commission Me</button>
+        <button class="tab fx-btn active" data-tab="home">Home</button>
+        <button class="tab fx-btn" data-tab="tos">ToS</button>
+        <button class="tab fx-btn" data-tab="price">Price</button>
+        <button class="tab fx-btn" data-tab="order">Commission Me</button>
       </nav>
     </header>
 
@@ -1352,9 +1294,9 @@
               <span>Build your commission and preview the estimated cost</span>
             </div>
             <div class="curr-switch" role="group" aria-label="Currency">
-              <button class="curr-btn active" data-curr="EUR">EUR €</button>
-              <button class="curr-btn" data-curr="RUB">RUB ₽</button>
-              <button class="curr-btn" data-curr="USD">USD $</button>
+              <button class="curr-btn fx-btn active" data-curr="EUR">EUR €</button>
+              <button class="curr-btn fx-btn" data-curr="RUB">RUB ₽</button>
+              <button class="curr-btn fx-btn" data-curr="USD">USD $</button>
             </div>
           </div>
 
@@ -1408,17 +1350,6 @@
                       <button class="step-btn" data-step="chars" data-dir="-1">−</button>
                       <span class="step-val" id="val-chars">1</span>
                       <button class="step-btn" data-step="chars" data-dir="1">+</button>
-                    </div>
-                  </div>
-                  <div class="opt-row">
-                    <div class="opt-info">
-                      <strong>Content Rating</strong>
-                      <small>NSFW characters must be 18+</small>
-                    </div>
-                    <div class="seg-group">
-                      <button class="seg-btn active" data-rating="SFW">SFW</button>
-                      <button class="seg-btn" data-rating="Suggestive">Suggestive</button>
-                      <button class="seg-btn" data-rating="NSFW (18+)">NSFW</button>
                     </div>
                   </div>
                   <div class="opt-row">
@@ -1481,10 +1412,26 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Shared Rating Row (works for ALL commission types, including Reference Sheet!) -->
+              <div class="calc-group">
+                <span class="calc-label">3. Content Rating</span>
+                <div class="opt-row">
+                  <div class="opt-info">
+                    <strong>Rating</strong>
+                    <small id="ratingDesc">SFW · no extra fee</small>
+                  </div>
+                  <div class="seg-group">
+                    <button class="seg-btn fx-btn active" data-rating="SFW">SFW</button>
+                    <button class="seg-btn fx-btn" data-rating="Suggestive">Suggestive</button>
+                    <button class="seg-btn fx-btn" data-rating="NSFW (18+)">NSFW (18+)</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Right: Live Total Summary -->
-            <aside class="summary-box">
+            <aside class="summary-box" id="summaryBox">
               <div class="sum-lines" id="sumLines"></div>
               <div class="sum-total-wrap">
                 <div class="sum-total-label">Estimated Total</div>
@@ -1506,7 +1453,7 @@
             <div>
               <div class="p-top">
                 <span class="p-name">Illustration</span>
-                <span class="p-cost" data-base="130">130 EUR</span>
+                <span class="p-cost" data-base="130">130 €</span>
               </div>
               <ul class="clean-list">
                 <li>Fully rendered with detailed shading</li>
@@ -1530,8 +1477,8 @@
             <div>
               <div class="p-top">
                 <span class="p-name">Full Body</span>
-                <span class="p-old" data-base="90">90 EUR</span>
-                <span class="p-cost" data-base="50">50 EUR</span>
+                <span class="p-old" data-base="90">90 €</span>
+                <span class="p-cost" data-base="50">50 €</span>
               </div>
               <ul class="clean-list">
                 <li>Fullcolor picture</li>
@@ -1555,7 +1502,7 @@
             <div>
               <div class="p-top">
                 <span class="p-name">Icon</span>
-                <span class="p-cost" data-base="20">20 EUR</span>
+                <span class="p-cost" data-base="20">20 €</span>
               </div>
               <ul class="clean-list">
                 <li>Fullcolor portrait</li>
@@ -1579,14 +1526,14 @@
             <div>
               <div class="p-top">
                 <span class="p-name">Reference Sheet</span>
-                <span class="p-cost" data-base="130">130 EUR</span>
+                <span class="p-cost" data-base="130">130 €</span>
               </div>
               <ul class="clean-list">
                 <li>Front &amp; back full-body view</li>
                 <li>Color palette &amp; simple patterned background</li>
                 <li>Optional bio box + 1 headshot + 1 outfit or item</li>
               </ul>
-              <div class="p-sub">Add-ons: Headshot +15€ · Item +10€ · Outfit +20–25€ · Extra pose +35–40€</div>
+              <div class="p-sub" id="refAddonsLine">Add-ons: Headshot +15 € · Item +10 € · Outfit +20–25 € · Extra pose +35–40 €</div>
               <div class="p-links">
                 <button class="p-more" onclick="selectCalcType('refsheet')">Configure in calculator ↑</button>
               </div>
@@ -1669,6 +1616,7 @@
     const STATUS_SUBTEXT   = "until i'm done with my queue";
     const EUR_TO_RUB       = 105;   // approximate rate for RUB preview
     const EUR_TO_USD       = 1.08;  // approximate rate for USD preview
+    const NSFW_EXTRA_PCT   = 0;     // set e.g. 20 if you want +20% for NSFW
     // =========================================================
 
     const paths = { home: '/home', tos: '/tos', price: '/price', order: '/order' };
@@ -1693,6 +1641,9 @@
         hist.push(tab);
         idx = hist.length - 1;
       }
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + tab);
+      }
       document.getElementById('backBtn').disabled = idx <= 0;
       document.getElementById('fwdBtn').disabled  = idx >= hist.length - 1;
     }
@@ -1706,7 +1657,14 @@
       p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
     });
 
-    // Cursor-tracking minimalist spotlight on all .fx-btn
+    // Subtle Easter egg on red dot
+    document.getElementById('btnCloseDot').addEventListener('click', () => {
+      const w = document.getElementById('win');
+      w.classList.remove('nudge'); void w.offsetWidth; w.classList.add('nudge');
+      showToast('ihsadih.art stays open 🕷');
+    });
+
+    // Cursor-tracking minimalist spotlight + crisp click ripple on all .fx-btn
     document.addEventListener('mousemove', e => {
       const btn = e.target.closest('.fx-btn');
       if (!btn) return;
@@ -1715,12 +1673,34 @@
       btn.style.setProperty('--my', (e.clientY - r.top) + 'px');
     });
 
+    document.addEventListener('pointerdown', e => {
+      const btn = e.target.closest('.fx-btn');
+      if (!btn || btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const size = Math.max(r.width, r.height) * 1.9;
+      const ring = document.createElement('span');
+      ring.className = 'ripple-ring';
+      ring.style.width = ring.style.height = size + 'px';
+      ring.style.left = (e.clientX - r.left) + 'px';
+      ring.style.top  = (e.clientY - r.top) + 'px';
+      btn.appendChild(ring);
+      setTimeout(() => ring.remove(), 540);
+    });
+
     // ================= LIVE PRICE CALCULATOR =================
     const TYPES = {
       illustration: { name: 'Illustration',    base: 130 },
       fullbody:     { name: 'Full Body',       base: 50  },
       icon:         { name: 'Icon',            base: 20  },
       refsheet:     { name: 'Reference Sheet', base: 130 }
+    };
+
+    const RATING_INFO = {
+      'SFW':        'SFW · standard, no extra fee',
+      'Suggestive': 'Suggestive · light spice, 18+ characters only',
+      'NSFW (18+)': NSFW_EXTRA_PCT > 0
+        ? `NSFW (18+ characters only) · +${NSFW_EXTRA_PCT}%`
+        : 'NSFW (18+ characters only) · included, no extra fee'
     };
 
     const state = {
@@ -1768,6 +1748,20 @@
       return Math.round(minEur) + '–' + Math.round(maxEur) + ' €';
     }
 
+    function popEl(el) {
+      if (!el) return;
+      el.classList.remove('pop-anim');
+      void el.offsetWidth;
+      el.classList.add('pop-anim');
+    }
+
+    function flashSummary() {
+      const box = document.getElementById('summaryBox');
+      box.classList.add('flash');
+      clearTimeout(box._ft);
+      box._ft = setTimeout(() => box.classList.remove('flash'), 280);
+    }
+
     function updateStaticLabelsForCurrency() {
       document.querySelectorAll('[data-base]').forEach(el => {
         const base = Number(el.dataset.base);
@@ -1777,13 +1771,18 @@
         const a = Number(el.dataset.min), b = Number(el.dataset.max);
         el.textContent = '+' + fmtRange(a, b) + ' each';
       });
+      const refLine = document.getElementById('refAddonsLine');
+      if (refLine) {
+        refLine.textContent = `Add-ons: Headshot +${fmtMoney(15)} · Item +${fmtMoney(10)} · Outfit +${fmtRange(20, 25)} · Extra pose +${fmtRange(35, 40)}`;
+      }
     }
 
-    function renderCalc() {
+    function renderCalc(animate = true) {
       const t = TYPES[state.type];
       const isRef = state.type === 'refsheet';
       document.getElementById('stdOptions').style.display = isRef ? 'none' : 'block';
       document.getElementById('refOptions').style.display = isRef ? 'block' : 'none';
+      document.getElementById('ratingDesc').textContent = RATING_INFO[state.rating];
 
       Object.keys(LIMITS).forEach(k => {
         const el = document.getElementById('val-' + k);
@@ -1794,54 +1793,69 @@
       let minEur = t.base;
       let maxEur = t.base;
 
-      lines.push([t.name, fmtMoney(t.base)]);
+      lines.push({ k: t.name, v: fmtMoney(t.base), cls: '' });
 
       if (!isRef) {
         if (state.chars > 1) {
           const extra = t.base * 0.6 * (state.chars - 1);
           minEur += extra;
           maxEur += extra;
-          lines.push([`+${state.chars - 1} extra char (+60% ea)`, '+' + fmtMoney(extra)]);
+          lines.push({ k: `+${state.chars - 1} extra char (+60% ea)`, v: '+' + fmtMoney(extra), cls: '' });
         }
-        lines.push(['Rating', state.rating]);
         if (state.complex) {
-          lines.push(['Complex details', '+ discuss']);
+          lines.push({ k: 'Complex details', v: '+ discuss', cls: '' });
         }
       } else {
         if (state.headshots > 0) {
           const v = state.headshots * 15;
           minEur += v; maxEur += v;
-          lines.push([`+${state.headshots} headshot`, '+' + fmtMoney(v)]);
+          lines.push({ k: `+${state.headshots} headshot`, v: '+' + fmtMoney(v), cls: '' });
         }
         if (state.items > 0) {
           const v = state.items * 10;
           minEur += v; maxEur += v;
-          lines.push([`+${state.items} item / prop`, '+' + fmtMoney(v)]);
+          lines.push({ k: `+${state.items} item / prop`, v: '+' + fmtMoney(v), cls: '' });
         }
         if (state.outfits > 0) {
           const a = state.outfits * 20, b = state.outfits * 25;
           minEur += a; maxEur += b;
-          lines.push([`+${state.outfits} outfit`, '+' + fmtRange(a, b)]);
+          lines.push({ k: `+${state.outfits} outfit`, v: '+' + fmtRange(a, b), cls: '' });
         }
         if (state.poses > 0) {
           const a = state.poses * 35, b = state.poses * 40;
           minEur += a; maxEur += b;
-          lines.push([`+${state.poses} extra pose`, '+' + fmtRange(a, b)]);
+          lines.push({ k: `+${state.poses} extra pose`, v: '+' + fmtRange(a, b), cls: '' });
         }
       }
 
+      // Rating line (applies to ALL types!)
+      if (state.rating === 'NSFW (18+)' && NSFW_EXTRA_PCT > 0) {
+        const addMin = minEur * (NSFW_EXTRA_PCT / 100);
+        const addMax = maxEur * (NSFW_EXTRA_PCT / 100);
+        minEur += addMin; maxEur += addMax;
+        lines.push({ k: `Rating (${state.rating})`, v: '+' + fmtRange(addMin, addMax), cls: 'tag-nsfw' });
+      } else {
+        const note = state.rating === 'SFW' ? 'SFW' : `${state.rating} · included`;
+        lines.push({ k: 'Rating', v: note, cls: state.rating !== 'SFW' ? 'tag-nsfw' : '' });
+      }
+
       document.getElementById('sumLines').innerHTML = lines
-        .map(([k, v]) => `<div class="sum-line"><span>${k}</span><span>${v}</span></div>`)
+        .map(l => `<div class="sum-line ${l.cls}"><span>${l.k}</span><span>${l.v}</span></div>`)
         .join('');
 
       const suffix = (!isRef && state.complex) ? ' +' : '';
-      document.getElementById('sumTotal').textContent = fmtRange(minEur, maxEur) + suffix;
+      const sumTotalEl = document.getElementById('sumTotal');
+      sumTotalEl.textContent = fmtRange(minEur, maxEur) + suffix;
 
       const altCurr = state.curr === 'EUR' ? 'RUB' : 'EUR';
       document.getElementById('sumAlt').textContent = '≈ ' + fmtRange(minEur, maxEur, altCurr) + suffix;
       document.getElementById('sumPrepay').textContent = '50% prepayment: ' + fmtRange(minEur / 2, maxEur / 2);
 
-      // Update stepper disabled states
+      if (animate) {
+        popEl(sumTotalEl);
+        flashSummary();
+      }
+
       document.querySelectorAll('.step-btn').forEach(b => {
         const key = b.dataset.step;
         const dir = Number(b.dataset.dir);
@@ -1855,14 +1869,14 @@
         state.curr = b.dataset.curr;
         document.querySelectorAll('.curr-btn').forEach(x => x.classList.toggle('active', x === b));
         updateStaticLabelsForCurrency();
-        renderCalc();
+        renderCalc(true);
       });
     });
 
     function selectCalcType(type) {
       state.type = type;
       document.querySelectorAll('.type-opt').forEach(x => x.classList.toggle('active', x.dataset.type === type));
-      renderCalc();
+      renderCalc(true);
       document.querySelector('.calc-shell').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1870,7 +1884,7 @@
       b.addEventListener('click', () => {
         state.type = b.dataset.type;
         document.querySelectorAll('.type-opt').forEach(x => x.classList.toggle('active', x === b));
-        renderCalc();
+        renderCalc(true);
       });
     });
 
@@ -1880,7 +1894,8 @@
         const dir = Number(b.dataset.dir);
         const [mn, mx] = LIMITS[key];
         state[key] = Math.max(mn, Math.min(mx, state[key] + dir));
-        renderCalc();
+        renderCalc(true);
+        popEl(document.getElementById('val-' + key));
       });
     });
 
@@ -1888,7 +1903,7 @@
       b.addEventListener('click', () => {
         state.rating = b.dataset.rating;
         document.querySelectorAll('[data-rating]').forEach(x => x.classList.toggle('active', x === b));
-        renderCalc();
+        renderCalc(true);
       });
     });
 
@@ -1897,17 +1912,34 @@
       state.complex = !state.complex;
       btnComplex.classList.toggle('active', state.complex);
       btnComplex.textContent = state.complex ? 'Yes (+discuss)' : 'No';
-      renderCalc();
+      renderCalc(true);
     });
 
-    document.getElementById('copyOrderBtn').addEventListener('click', () => {
+    function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); resolve(); }
+        catch (err) { reject(err); }
+        finally { ta.remove(); }
+      });
+    }
+
+    const copyBtn = document.getElementById('copyOrderBtn');
+    copyBtn.addEventListener('click', () => {
       const t = TYPES[state.type];
       const total = document.getElementById('sumTotal').textContent;
       const alt   = document.getElementById('sumAlt').textContent;
       let parts = [`Commission type: ${t.name}`];
       if (state.type !== 'refsheet') {
         parts.push(`Characters: ${state.chars}`);
-        parts.push(`Rating: ${state.rating}`);
         if (state.complex) parts.push('Complex details: Yes (to discuss)');
       } else {
         if (state.headshots) parts.push(`Extra headshots: ${state.headshots}`);
@@ -1915,13 +1947,23 @@
         if (state.outfits)   parts.push(`Extra outfits: ${state.outfits}`);
         if (state.poses)     parts.push(`Extra poses: ${state.poses}`);
       }
+      parts.push(`Rating: ${state.rating}`);
       parts.push(`Estimated total: ${total} (${alt})`);
       const summary = "Hi IhSadih! I'd like to commission:\n• " + parts.join('\n• ');
-      navigator.clipboard?.writeText(summary).then(() => showToast('Order summary copied — paste it in DM!'));
+      copyTextSafe(summary).then(() => {
+        copyBtn.classList.add('copied');
+        copyBtn.textContent = '✓ Copied to clipboard';
+        showToast('Order summary copied — paste it in DM!');
+        clearTimeout(copyBtn._ct);
+        copyBtn._ct = setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyBtn.textContent = 'Copy order summary';
+        }, 1800);
+      });
     });
 
     updateStaticLabelsForCurrency();
-    renderCalc();
+    renderCalc(false);
 
     // ================= FULLSCREEN ZOOMABLE LIGHTBOX =================
     const GALLERY = [
@@ -1952,10 +1994,7 @@
       lbStage.classList.toggle('zoomed', scale > 1.01);
     }
 
-    function resetZoom() {
-      scale = 1; tx = 0; ty = 0;
-      applyTransform();
-    }
+    function resetZoom() { scale = 1; tx = 0; ty = 0; applyTransform(); }
 
     function openLb(index) {
       lbIdx = (index + GALLERY.length) % GALLERY.length;
@@ -1983,7 +2022,7 @@
       applyTransform();
     }, { passive: false });
 
-    lbStage.addEventListener('mousedown', e => {
+    lbStage.addEventListener('pointerdown', e => {
       if (e.target.closest('.lb-nav')) return;
       moved = false;
       if (scale > 1) {
@@ -1994,7 +2033,7 @@
       }
     });
 
-    window.addEventListener('mousemove', e => {
+    window.addEventListener('pointermove', e => {
       if (!dragging) return;
       moved = true;
       tx = e.clientX - sx;
@@ -2002,20 +2041,14 @@
       applyTransform();
     });
 
-    window.addEventListener('mouseup', () => {
-      if (dragging) {
-        dragging = false;
-        lbStage.classList.remove('dragging');
-      }
+    window.addEventListener('pointerup', () => {
+      if (dragging) { dragging = false; lbStage.classList.remove('dragging'); }
     });
 
     lbStage.addEventListener('click', e => {
       if (e.target.closest('.lb-nav') || moved) return;
-      if (scale === 1) {
-        scale = 2;
-      } else {
-        scale = 1; tx = 0; ty = 0;
-      }
+      if (scale === 1) { scale = 2; }
+      else { scale = 1; tx = 0; ty = 0; }
       applyTransform();
     });
 
@@ -2036,6 +2069,10 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
     }
+
+    // Restore tab from URL hash (#tos, #price, #order)
+    const initHash = location.hash.replace('#', '');
+    if (paths[initHash]) go(initHash, false);
   </script>
 </body>
 </html>
