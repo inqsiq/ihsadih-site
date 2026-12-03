@@ -15,6 +15,9 @@
   },
   "status": {
     "open": false,
+    "showSlots": true,
+    "slotsOpen": 0,
+    "slotsTotal": 4,
     "subtext": "until i'm done with my queue",
     "urlHost": "ihsadih.art",
     "footerLeft": "© IhSadih. All rights reserved¿",
@@ -22,6 +25,14 @@
   },
   "home": {
     "mascotSrc": "assets/images/gallery06/3ce2a54c.png",
+    "mascotInteractive": true,
+    "mascotQuotes": [
+      "don't poke me too much! ><",
+      "feeling fancy today~ ✨",
+      "hehe, glad you stopped by 🕷",
+      "ooh, check the Price Calculator ♡",
+      "woah, a new visitor?! 👀"
+    ],
     "supportLabel": "▾ my oc / support ▾",
     "supportLinks": [
       { "label": "TH", "url": "https://toyhou.se/Sadih/characters/folder:8252027" },
@@ -74,6 +85,20 @@
         ]
       }
     ],
+    "showWillWont": true,
+    "willDraw": [
+      "Any species (furry, anthro, scaly, etc.)",
+      "SFW, Suggestive & NSFW (18+ only)",
+      "Couples, expressive poses & emotions",
+      "Custom designs & reference sheets"
+    ],
+    "wontDraw": [
+      "Underage / feral NSFW",
+      "Hateful or extreme content",
+      "Complex mecha / heavy armor (ask first)",
+      "AI training, NFTs or commercial resale"
+    ],
+    "showWorkflow": true,
     "heartNote": "By commissioning me, you help me feel independent and pay for my life (and house) ♡",
     "legalNote": "You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale."
   },

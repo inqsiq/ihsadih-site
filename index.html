@@ -303,14 +303,62 @@
     }
 
     .left { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .mascot-stage {
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
     .mascot {
       width: var(--mascot-size);
       height: var(--mascot-size);
       object-fit: contain;
       display: block;
       transition: transform 0.32s cubic-bezier(.22,.8,.36,1);
+      user-select: none;
     }
+    .mascot.interactive { cursor: pointer; }
     .mascot:hover { transform: translateY(-5px) scale(1.02); }
+    @keyframes mascotHop {
+      0%   { transform: scale(0.92) translateY(4px); }
+      50%  { transform: scale(1.06) translateY(-8px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .mascot.hop { animation: mascotHop 0.34s cubic-bezier(.22,.8,.36,1); }
+    .mascot-bubble {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      max-width: 240px;
+      width: max-content;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(16, 16, 22, 0.94);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+      color: var(--text);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 12;
+    }
+    .mascot-bubble::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+    .mascot-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     .micro-label {
       margin-top: 18px; margin-bottom: 12px;
@@ -352,6 +400,27 @@
     }
     .spider-icon { width: 32px; height: 32px; flex-shrink: 0; }
     .status-note { font-size: 0.94rem; color: var(--dim); letter-spacing: 0.08em; }
+
+    .slots-row {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 6px;
+    }
+    .slots-dots { display: inline-flex; gap: 6px; align-items: center; }
+    .slot-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      border: 1.5px solid var(--line-hover);
+      transition: all 0.2s ease;
+    }
+    .slot-dot.open {
+      background: #2eeb8c; border-color: #2eeb8c;
+      box-shadow: 0 0 8px rgba(46, 235, 140, 0.55);
+    }
+    .slot-dot.taken {
+      background: color-mix(in srgb, var(--accent) 45%, transparent);
+      border-color: var(--accent);
+    }
+    .slots-label {
+      font-family: var(--mono); font-size: 0.76rem; color: var(--dim); letter-spacing: 0.05em;
+    }
 
     .socials { display: flex; flex-wrap: wrap; gap: 12px; }
     .icon-link {
@@ -400,11 +469,47 @@
       font-size: 1.02rem; line-height: 1.55; color: #d6d6e0; font-weight: 300;
     }
     .tos-foot {
-      margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line);
+      margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line);
       display: flex; flex-direction: column; gap: 8px; font-size: 0.96rem; color: var(--muted);
     }
     .tos-foot .soft { color: #dfbddd; }
     .tos-foot .fine { font-size: 0.86rem; color: var(--dim); }
+
+    .ww-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px;
+    }
+    .ww-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .ww-head {
+      font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.14em;
+      text-transform: uppercase; margin-bottom: 11px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .ww-head.will { color: #2eeb8c; }
+    .ww-head.wont { color: #ff6b8b; }
+    .ww-list {
+      list-style: none; display: flex; flex-direction: column; gap: 7px;
+      font-size: 0.94rem; line-height: 1.45; color: #d6d6e0; font-weight: 300;
+    }
+    .ww-list li { display: flex; gap: 8px; align-items: baseline; }
+    .ww-mark.will { color: #2eeb8c; font-weight: 600; flex-shrink: 0; }
+    .ww-mark.wont { color: #ff6b8b; font-weight: 600; flex-shrink: 0; }
+
+    .wf-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px;
+    }
+    .wf-step {
+      background: var(--deep-bg); border: 1px solid var(--line);
+      border-radius: 10px; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .wf-num {
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em;
+      color: var(--accent); text-transform: uppercase;
+    }
+    .wf-txt { font-size: 0.9rem; color: var(--text); font-weight: 400; }
 
     /* ================= CALCULATOR ================= */
     .calc-shell {
@@ -535,6 +640,21 @@
       color: var(--muted); font-family: var(--font); font-size: 0.9rem; cursor: pointer;
     }
     .btn-ghost:hover { color: #fff; border-color: var(--line-hover); background: var(--surface-2); }
+
+    .btn-tg {
+      width: 100%; padding: 10px 16px; border-radius: 10px;
+      border: 1px solid rgba(56, 178, 255, 0.4);
+      background: rgba(56, 178, 255, 0.12);
+      color: #cceaff; font-family: var(--font); font-size: 0.9rem;
+      font-weight: 500; text-decoration: none; text-align: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer;
+    }
+    .btn-tg:hover {
+      background: rgba(56, 178, 255, 0.22);
+      border-color: rgba(56, 178, 255, 0.72);
+      color: #fff; transform: translateY(-1px);
+    }
 
     /* ================= GALLERY CATALOG ACCORDION ================= */
     .catalog-bar {
@@ -750,9 +870,10 @@
       body { padding: 12px 8px; align-items: flex-start; }
       .viewport { padding: 28px 20px; min-height: auto; justify-content: flex-start; }
       .home { grid-template-columns: 1fr; gap: 28px; text-align: center; }
-      .status-row, .socials, .ych-row { justify-content: center; }
+      .status-row, .socials, .ych-row, .slots-row { justify-content: center; }
       .status-row { font-size: 1.45rem; letter-spacing: 0.18em; }
-      .tos-cols, .calc-grid, .dm-grid, .type-grid { grid-template-columns: 1fr; }
+      .tos-cols, .calc-grid, .dm-grid, .type-grid, .ww-grid { grid-template-columns: 1fr; }
+      .wf-strip { grid-template-columns: repeat(2, 1fr); }
       .price-item-body { grid-template-columns: 1fr; gap: 20px; }
       .models-row { flex-direction: column; text-align: center; }
       .lb-stage img { height: auto; width: 92vw; max-height: 78vh; }
@@ -875,9 +996,17 @@
 
     const FALLBACK_DATA = {
       design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 10, bgMode: 'web', customBgImage: '', customBgOpacity: 0.6, customBgBlur: 0, borderRadius: 16 },
-      status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
+      status: { open: false, showSlots: true, slotsOpen: 0, slotsTotal: 4, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
       home: {
         mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
+        mascotInteractive: true,
+        mascotQuotes: [
+          "don't poke me too much! ><",
+          "feeling fancy today~ ✨",
+          "hehe, glad you stopped by 🕷",
+          "ooh, check the Price Calculator ♡",
+          "woah, a new visitor?! 👀"
+        ],
         supportLabel: '▾ my oc / support ▾',
         supportLinks: [
           { label: 'TH', url: 'https://toyhou.se/Sadih/characters/folder:8252027' },
@@ -906,6 +1035,20 @@
           { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
           { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
         ],
+        showWillWont: true,
+        willDraw: [
+          'Any species (furry, anthro, scaly, etc.)',
+          'SFW, Suggestive & NSFW (18+ only)',
+          'Couples, expressive poses & emotions',
+          'Custom designs & reference sheets'
+        ],
+        wontDraw: [
+          'Underage / feral NSFW',
+          'Hateful or extreme content',
+          'Complex mecha / heavy armor (ask first)',
+          'AI training, NFTs or commercial resale'
+        ],
+        showWorkflow: true,
         heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
         legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
       },
@@ -956,6 +1099,15 @@
       addons: {}
     };
     const openCatalogCats = new Set();
+    const MASCOT_SPRITES = [
+      'assets/images/mascot/blush.png',
+      'assets/images/mascot/fancy.png',
+      'assets/images/mascot/laugh.png',
+      'assets/images/mascot/love.png',
+      'assets/images/mascot/wow.png'
+    ];
+    let mascotIdx = -1;
+    let mascotResetTimer = null;
 
     function normalizeData(raw) {
       const r = raw && typeof raw === 'object' ? raw : {};
@@ -967,6 +1119,7 @@
         home: {
           ...fb.home,
           ...(r.home || {}),
+          mascotQuotes: Array.isArray(r.home?.mascotQuotes) ? r.home.mascotQuotes : structuredClone(fb.home.mascotQuotes),
           supportLinks: Array.isArray(r.home?.supportLinks) ? r.home.supportLinks : structuredClone(fb.home.supportLinks),
           socials: Array.isArray(r.home?.socials) ? r.home.socials : structuredClone(fb.home.socials),
           ychLinks: Array.isArray(r.home?.ychLinks) ? r.home.ychLinks : structuredClone(fb.home.ychLinks)
@@ -974,7 +1127,9 @@
         tos: {
           ...fb.tos,
           ...(r.tos || {}),
-          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns)
+          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns),
+          willDraw: Array.isArray(r.tos?.willDraw) ? r.tos.willDraw : structuredClone(fb.tos.willDraw),
+          wontDraw: Array.isArray(r.tos?.wontDraw) ? r.tos.wontDraw : structuredClone(fb.tos.wontDraw)
         },
         price: {
           ...fb.price,
@@ -1057,21 +1212,53 @@
 
       document.getElementById('urlHost').textContent = DATA.status.urlHost || 'ihsadih.art';
       document.getElementById('footerLeft').textContent = DATA.status.footerLeft || '';
-      document.getElementById('footerRight').textContent = DATA.status.footerRight || '';
+      updateLiveClock();
 
       updateBackgroundMode(d.bgMode || 'web', d.customBgImage || '');
     }
+
+    function updateLiveClock() {
+      const raw = DATA.status?.footerRight || '';
+      const el = document.getElementById('footerRight');
+      if (!el) return;
+      if (/gmt\s*\+8|utc\s*\+8/i.test(raw)) {
+        const now = new Date(Date.now() + 8 * 3600000);
+        const h = now.getUTCHours();
+        const m = now.getUTCMinutes();
+        const hh = String(h).padStart(2, '0');
+        const mm = String(m).padStart(2, '0');
+        const icon = (h >= 23 || h < 9) ? '🌙' : '☀️';
+        el.textContent = `${hh}:${mm} · GMT+8 ${icon}`;
+      } else {
+        el.textContent = raw;
+      }
+    }
+    setInterval(updateLiveClock, 30000);
 
     function renderHome() {
       const h = DATA.home;
       const st = DATA.status;
       const isOpen = !!st.open;
       const c1 = isOpen ? '#2eeb8c' : '#ff5678';
+      const interactive = h.mascotInteractive !== false;
+
+      const totalSlots = Math.max(0, Math.min(8, Number(st.slotsTotal ?? 4)));
+      const openSlots = Math.max(0, Math.min(totalSlots, Number(st.slotsOpen ?? 0)));
+      const showSlots = st.showSlots !== false && totalSlots > 0;
+      const slotsDotsHtml = showSlots
+        ? Array.from({ length: totalSlots }, (_, i) => `<span class="slot-dot ${i < openSlots ? 'open' : 'taken'}"></span>`).join('')
+        : '';
+      const slotsText = openSlots > 0 ? `${openSlots} / ${totalSlots} slots open` : `Queue full · 0 / ${totalSlots} slots`;
+
+      if (mascotResetTimer) { clearTimeout(mascotResetTimer); mascotResetTimer = null; }
 
       document.getElementById('p-home').innerHTML = `
         <div class="home">
           <div class="left">
-            <img class="mascot" src="${esc(h.mascotSrc)}" alt="IhSadih" />
+            <div class="mascot-stage">
+              <div class="mascot-bubble" id="mascotBubble"></div>
+              <img class="mascot ${interactive ? 'interactive' : ''}" id="mascotImg" src="${esc(h.mascotSrc)}" alt="IhSadih" ${interactive ? 'title="Click me! 🕷"' : ''} />
+            </div>
             <div class="micro-label">${esc(h.supportLabel)}</div>
             <div class="support-icons">
               ${(h.supportLinks || []).map(s => `<a class="sq-btn fx-btn" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}
@@ -1102,6 +1289,12 @@
                 </svg>
               </div>
               <div class="status-note">${esc(st.subtext)}</div>
+              ${showSlots ? `
+                <div class="slots-row" title="Commission queue slots">
+                  <div class="slots-dots">${slotsDotsHtml}</div>
+                  <span class="slots-label">${esc(slotsText)}</span>
+                </div>
+              ` : ''}
             </div>
 
             <div class="socials">
@@ -1121,10 +1314,42 @@
           </div>
         </div>
       `;
+
+      if (interactive) {
+        const img = document.getElementById('mascotImg');
+        const bubble = document.getElementById('mascotBubble');
+        if (img && bubble) {
+          img.addEventListener('click', () => {
+            mascotIdx = (mascotIdx + 1) % MASCOT_SPRITES.length;
+            img.src = MASCOT_SPRITES[mascotIdx];
+            img.classList.remove('hop');
+            void img.offsetWidth;
+            img.classList.add('hop');
+
+            const quotes = (h.mascotQuotes && h.mascotQuotes.length)
+              ? h.mascotQuotes.filter(q => String(q).trim())
+              : FALLBACK_DATA.home.mascotQuotes;
+            const quote = quotes[mascotIdx % quotes.length] || '🕷';
+            bubble.textContent = quote;
+            bubble.classList.add('show');
+
+            if (mascotResetTimer) clearTimeout(mascotResetTimer);
+            mascotResetTimer = setTimeout(() => {
+              bubble.classList.remove('show');
+              img.src = h.mascotSrc;
+            }, 3400);
+          });
+        }
+      }
     }
 
     function renderTos() {
       const t = DATA.tos;
+      const willItems = (t.willDraw || []).map(s => String(s).trim()).filter(Boolean);
+      const wontItems = (t.wontDraw || []).map(s => String(s).trim()).filter(Boolean);
+      const showWW = t.showWillWont !== false && (willItems.length || wontItems.length);
+      const showWF = t.showWorkflow !== false;
+
       document.getElementById('p-tos').innerHTML = `
         <div class="tos-cols" style="--tos-cols: ${Math.max(1, (t.columns || []).length)}">
           ${(t.columns || []).map(col => `
@@ -1136,6 +1361,30 @@
             </div>
           `).join('')}
         </div>
+        ${showWW ? `
+          <div class="ww-grid">
+            <div class="ww-card">
+              <div class="ww-head will"><span>✓</span><span>Will Draw</span></div>
+              <ul class="ww-list">
+                ${willItems.map(it => `<li><span class="ww-mark will">✓</span><span>${esc(it)}</span></li>`).join('')}
+              </ul>
+            </div>
+            <div class="ww-card">
+              <div class="ww-head wont"><span>✕</span><span>Won't Draw</span></div>
+              <ul class="ww-list">
+                ${wontItems.map(it => `<li><span class="ww-mark wont">✕</span><span>${esc(it)}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        ` : ''}
+        ${showWF ? `
+          <div class="wf-strip">
+            <div class="wf-step"><span class="wf-num">Step 01</span><span class="wf-txt">Idea &amp; Refs</span></div>
+            <div class="wf-step"><span class="wf-num">Step 02</span><span class="wf-txt">Sketch &amp; 50%</span></div>
+            <div class="wf-step"><span class="wf-num">Step 03</span><span class="wf-txt">Render &amp; Edits</span></div>
+            <div class="wf-step"><span class="wf-num">Step 04</span><span class="wf-txt">Full HD Art</span></div>
+          </div>
+        ` : ''}
         <div class="tos-foot">
           ${t.heartNote ? `<div class="soft">${esc(t.heartNote)}</div>` : ''}
           ${t.legalNote ? `<div class="fine">${esc(t.legalNote)}</div>` : ''}
@@ -1268,6 +1517,7 @@
               </div>
               <div class="sum-actions">
                 <button class="btn-primary fx-btn fx-sheen" id="copyOrderBtn">Copy order summary</button>
+                <a class="btn-tg fx-btn fx-sheen" id="sendTgOrderBtn" href="https://t.me/IhSadih" target="_blank" rel="noopener">Send to Telegram DM ✈</a>
                 <button class="btn-ghost fx-btn" data-go="order">Go to Commission Me →</button>
               </div>
             </aside>
@@ -1429,24 +1679,9 @@
       const copyBtn = document.getElementById('copyOrderBtn');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
-          const cats = DATA.price.categories || [];
-          const cat = cats.find(c => c.id === calcState.typeId) || cats[0];
-          if (!cat) return;
-          const total = document.getElementById('sumTotal').textContent;
-          const alt = document.getElementById('sumAlt').textContent;
-          const parts = [`Commission type: ${cat.name}`];
-          if (!cat.isRefSheet) {
-            parts.push(`Characters: ${calcState.chars}`);
-            if (calcState.complex) parts.push('Complex details: Yes (to discuss)');
-          } else {
-            (DATA.price.refAddons || []).forEach(a => {
-              const cnt = calcState.addons[a.id] || 0;
-              if (cnt > 0) parts.push(`${a.name}: ${cnt}`);
-            });
-          }
-          parts.push(`Rating: ${calcState.rating}`);
-          parts.push(`Estimated total: ${total} (${alt})`);
-          copyTextSafe("Hi IhSadih! I'd like to commission:\n• " + parts.join('\n• ')).then(() => {
+          const text = buildOrderSummaryText();
+          if (!text) return;
+          copyTextSafe(text).then(() => {
             copyBtn.classList.add('copied');
             copyBtn.textContent = '✓ Copied to clipboard';
             showToast('Order summary copied — paste it in DM!');
@@ -1458,6 +1693,33 @@
           });
         });
       }
+    }
+
+    function buildOrderSummaryText() {
+      const cats = DATA.price.categories || [];
+      const cat = cats.find(c => c.id === calcState.typeId) || cats[0];
+      if (!cat) return '';
+      const total = document.getElementById('sumTotal')?.textContent || '';
+      const alt = document.getElementById('sumAlt')?.textContent || '';
+      const parts = [`Commission type: ${cat.name}`];
+      if (!cat.isRefSheet) {
+        parts.push(`Characters: ${calcState.chars}`);
+        if (calcState.complex) parts.push('Complex details: Yes (to discuss)');
+      } else {
+        (DATA.price.refAddons || []).forEach(a => {
+          const cnt = calcState.addons[a.id] || 0;
+          if (cnt > 0) parts.push(`${a.name}: ${cnt}`);
+        });
+      }
+      parts.push(`Rating: ${calcState.rating}`);
+      parts.push(`Estimated total: ${total} (${alt})`);
+      return "Hi IhSadih! I'd like to commission:\n• " + parts.join('\n• ');
+    }
+
+    function getTelegramHandle() {
+      const dm = (DATA.order?.dmLinks || []).find(d => /t\.me\//i.test(d.url || ''));
+      const m = dm?.url?.match(/t\.me\/([A-Za-z0-9_]+)/i);
+      return m ? m[1] : 'IhSadih';
     }
 
     function selectCalcType(id) {
@@ -1561,6 +1823,12 @@
         const dir = Number(b.dataset.dir);
         b.disabled = (dir < 0 && cur <= 0) || (dir > 0 && cur >= (a?.maxCount || 5));
       });
+
+      const tgBtn = document.getElementById('sendTgOrderBtn');
+      if (tgBtn) {
+        const summary = buildOrderSummaryText();
+        tgBtn.href = `https://t.me/${getTelegramHandle()}?text=${encodeURIComponent(summary)}`;
+      }
     }
 
     function renderOrder() {

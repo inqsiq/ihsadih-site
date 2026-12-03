@@ -534,9 +534,17 @@
     // ================= FALLBACK DATA (synced with site-data.json) =================
     const FALLBACK_DATA = {
       design: { windowMaxWidth: 1120, fontScale: 1.0, mascotSize: 230, accentColor: '#a464a1', bgColor: '#08080a', windowOpacity: 0.86, windowBlur: 10, bgMode: 'web', customBgImage: '', customBgOpacity: 0.6, customBgBlur: 0, borderRadius: 16 },
-      status: { open: false, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
+      status: { open: false, showSlots: true, slotsOpen: 0, slotsTotal: 4, subtext: "until i'm done with my queue", urlHost: 'ihsadih.art', footerLeft: '© IhSadih. All rights reserved¿', footerRight: 'GMT+8' },
       home: {
         mascotSrc: 'assets/images/gallery06/3ce2a54c.png',
+        mascotInteractive: true,
+        mascotQuotes: [
+          "don't poke me too much! ><",
+          "feeling fancy today~ ✨",
+          "hehe, glad you stopped by 🕷",
+          "ooh, check the Price Calculator ♡",
+          "woah, a new visitor?! 👀"
+        ],
         supportLabel: '▾ my oc / support ▾',
         supportLinks: [
           { label: 'TH', url: 'https://toyhou.se/Sadih/characters/folder:8252027' },
@@ -565,6 +573,20 @@
           { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
           { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
         ],
+        showWillWont: true,
+        willDraw: [
+          'Any species (furry, anthro, scaly, etc.)',
+          'SFW, Suggestive & NSFW (18+ only)',
+          'Couples, expressive poses & emotions',
+          'Custom designs & reference sheets'
+        ],
+        wontDraw: [
+          'Underage / feral NSFW',
+          'Hateful or extreme content',
+          'Complex mecha / heavy armor (ask first)',
+          'AI training, NFTs or commercial resale'
+        ],
+        showWorkflow: true,
         heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
         legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
       },
@@ -660,6 +682,7 @@
         home: {
           ...fb.home,
           ...(r.home || {}),
+          mascotQuotes: Array.isArray(r.home?.mascotQuotes) ? r.home.mascotQuotes : structuredClone(fb.home.mascotQuotes),
           supportLinks: Array.isArray(r.home?.supportLinks) ? r.home.supportLinks : structuredClone(fb.home.supportLinks),
           socials: Array.isArray(r.home?.socials) ? r.home.socials : structuredClone(fb.home.socials),
           ychLinks: Array.isArray(r.home?.ychLinks) ? r.home.ychLinks : structuredClone(fb.home.ychLinks)
@@ -667,7 +690,9 @@
         tos: {
           ...fb.tos,
           ...(r.tos || {}),
-          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns)
+          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns),
+          willDraw: Array.isArray(r.tos?.willDraw) ? r.tos.willDraw : structuredClone(fb.tos.willDraw),
+          wontDraw: Array.isArray(r.tos?.wontDraw) ? r.tos.wontDraw : structuredClone(fb.tos.wontDraw)
         },
         price: {
           ...fb.price,
@@ -686,9 +711,12 @@
 
     function cleanDataForSave(srcData) {
       const d = structuredClone(normalizeData(srcData));
+      d.home.mascotQuotes = (d.home.mascotQuotes || []).map(s => String(s).trim()).filter(Boolean);
       (d.tos.columns || []).forEach(col => {
         col.items = (col.items || []).map(s => String(s).trim()).filter(Boolean);
       });
+      d.tos.willDraw = (d.tos.willDraw || []).map(s => String(s).trim()).filter(Boolean);
+      d.tos.wontDraw = (d.tos.wontDraw || []).map(s => String(s).trim()).filter(Boolean);
       (d.price.categories || []).forEach(cat => {
         cat.bullets = (cat.bullets || []).map(s => String(s).trim()).filter(Boolean);
       });
@@ -1196,12 +1224,26 @@
         <div class="sec">
           <div class="sec-head"><div class="sec-title">⚡ Статус комишек (1 клик)</div></div>
           <div class="status-toggle">
-            <button class="st-opt ${st.open ? 'active-open' : ''}" id="btnStOpen">🟢 OPEN</button>
-            <button class="st-opt ${!st.open ? 'active-closed' : ''}" id="btnStClosed">🔴 CLOSED</button>
+            <button type="button" class="st-opt ${st.open ? 'active-open' : ''}" id="btnStOpen">🟢 OPEN</button>
+            <button type="button" class="st-opt ${!st.open ? 'active-closed' : ''}" id="btnStClosed">🔴 CLOSED</button>
           </div>
           <div class="field">
             <div class="lbl"><span>Подпись под статусом</span></div>
             <input type="text" id="inStSub" value="${esc(st.subtext)}" placeholder="until i'm done with my queue" />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="chkShowSlots" ${st.showSlots !== false ? 'checked' : ''} />
+            <span>Показывать визуальные слоты (● ● ○ ○)</span>
+          </label>
+          <div class="field-row">
+            <div class="field">
+              <div class="lbl"><span>Открыто слотов</span></div>
+              <input type="number" id="inSlotsOpen" min="0" max="8" value="${st.slotsOpen ?? 0}" />
+            </div>
+            <div class="field">
+              <div class="lbl"><span>Всего слотов</span></div>
+              <input type="number" id="inSlotsTotal" min="1" max="8" value="${st.slotsTotal ?? 4}" />
+            </div>
           </div>
         </div>
 
@@ -1213,6 +1255,14 @@
               <strong>Заменить маскота</strong>
               <span>PNG с прозрачностью / GIF</span>
             </div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="chkMascotInt" ${h.mascotInteractive !== false ? 'checked' : ''} />
+            <span>Интерактивный маскот (клик меняет спрайт и фразу)</span>
+          </label>
+          <div class="field">
+            <div class="lbl"><span>Фразы маскота при клике (1 строка = 1 фраза)</span></div>
+            <textarea id="inMascotQuotes" rows="4">${esc((h.mascotQuotes || []).join('\n'))}</textarea>
           </div>
         </div>
 
@@ -1318,6 +1368,11 @@
       document.getElementById('btnStOpen').addEventListener('click', () => { pushUndo(); st.open = true; renderHomeTab(); markDirty(); });
       document.getElementById('btnStClosed').addEventListener('click', () => { pushUndo(); st.open = false; renderHomeTab(); markDirty(); });
       document.getElementById('inStSub').addEventListener('input', e => { st.subtext = e.target.value; markDirty(); });
+      document.getElementById('chkShowSlots').addEventListener('change', e => { st.showSlots = e.target.checked; markDirty(); });
+      document.getElementById('inSlotsOpen').addEventListener('input', e => { st.slotsOpen = Math.max(0, Math.min(8, Number(e.target.value) || 0)); markDirty(); });
+      document.getElementById('inSlotsTotal').addEventListener('input', e => { st.slotsTotal = Math.max(1, Math.min(8, Number(e.target.value) || 4)); markDirty(); });
+      document.getElementById('chkMascotInt').addEventListener('change', e => { h.mascotInteractive = e.target.checked; markDirty(); });
+      document.getElementById('inMascotQuotes').addEventListener('input', e => { h.mascotQuotes = e.target.value.split('\n'); markDirty(); });
       document.getElementById('inSupLbl').addEventListener('input', e => { h.supportLabel = e.target.value; markDirty(); });
       document.getElementById('inHost').addEventListener('input', e => { st.urlHost = e.target.value; markDirty(); });
       document.getElementById('inFootL').addEventListener('input', e => { st.footerLeft = e.target.value; markDirty(); });
@@ -1387,6 +1442,26 @@
         </div>
 
         <div class="sec">
+          <div class="sec-head"><div class="sec-title">✓ / ✕ Will Draw &amp; Won't Draw + Процесс</div></div>
+          <label class="check-row">
+            <input type="checkbox" id="chkShowWW" ${t.showWillWont !== false ? 'checked' : ''} />
+            <span>Показывать блок Will / Won't Draw</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chkShowWF" ${t.showWorkflow !== false ? 'checked' : ''} />
+            <span>Показывать 4 шага процесса</span>
+          </label>
+          <div class="field">
+            <div class="lbl"><span>Рисую (✓) — 1 строка = 1 пункт</span></div>
+            <textarea id="inWillDraw" rows="3">${esc((t.willDraw || []).join('\n'))}</textarea>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Не рисую (✕) — 1 строка = 1 пункт</span></div>
+            <textarea id="inWontDraw" rows="3">${esc((t.wontDraw || []).join('\n'))}</textarea>
+          </div>
+        </div>
+
+        <div class="sec">
           <div class="sec-head"><div class="sec-title">♡ Нижние заметки</div></div>
           <div class="field">
             <div class="lbl"><span>Тёплая заметка</span></div>
@@ -1417,6 +1492,10 @@
       document.getElementById('btnAddTosCol').addEventListener('click', () => {
         pushUndo(); t.columns.push({ title: '> New Section', items: ['New rule'] }); renderTosTab(); markDirty();
       });
+      document.getElementById('chkShowWW').addEventListener('change', e => { t.showWillWont = e.target.checked; markDirty(); });
+      document.getElementById('chkShowWF').addEventListener('change', e => { t.showWorkflow = e.target.checked; markDirty(); });
+      document.getElementById('inWillDraw').addEventListener('input', e => { t.willDraw = e.target.value.split('\n'); markDirty(); });
+      document.getElementById('inWontDraw').addEventListener('input', e => { t.wontDraw = e.target.value.split('\n'); markDirty(); });
       document.getElementById('inTosHeart').addEventListener('input', e => { t.heartNote = e.target.value; markDirty(); });
       document.getElementById('inTosLegal').addEventListener('input', e => { t.legalNote = e.target.value; markDirty(); });
     }
