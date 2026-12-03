@@ -573,19 +573,6 @@
           { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
           { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
         ],
-        showWillWont: true,
-        willDraw: [
-          'Any species (furry, anthro, scaly, etc.)',
-          'SFW, Suggestive & NSFW (18+ only)',
-          'Couples, expressive poses & emotions',
-          'Custom designs & reference sheets'
-        ],
-        wontDraw: [
-          'Underage / feral NSFW',
-          'Hateful or extreme content',
-          'Complex mecha / heavy armor (ask first)',
-          'AI training, NFTs or commercial resale'
-        ],
         showWorkflow: true,
         heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
         legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
@@ -690,9 +677,7 @@
         tos: {
           ...fb.tos,
           ...(r.tos || {}),
-          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns),
-          willDraw: Array.isArray(r.tos?.willDraw) ? r.tos.willDraw : structuredClone(fb.tos.willDraw),
-          wontDraw: Array.isArray(r.tos?.wontDraw) ? r.tos.wontDraw : structuredClone(fb.tos.wontDraw)
+          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns)
         },
         price: {
           ...fb.price,
@@ -715,8 +700,6 @@
       (d.tos.columns || []).forEach(col => {
         col.items = (col.items || []).map(s => String(s).trim()).filter(Boolean);
       });
-      d.tos.willDraw = (d.tos.willDraw || []).map(s => String(s).trim()).filter(Boolean);
-      d.tos.wontDraw = (d.tos.wontDraw || []).map(s => String(s).trim()).filter(Boolean);
       (d.price.categories || []).forEach(cat => {
         cat.bullets = (cat.bullets || []).map(s => String(s).trim()).filter(Boolean);
       });
@@ -1442,23 +1425,11 @@
         </div>
 
         <div class="sec">
-          <div class="sec-head"><div class="sec-title">✓ / ✕ Will Draw &amp; Won't Draw + Процесс</div></div>
-          <label class="check-row">
-            <input type="checkbox" id="chkShowWW" ${t.showWillWont !== false ? 'checked' : ''} />
-            <span>Показывать блок Will / Won't Draw</span>
-          </label>
+          <div class="sec-head"><div class="sec-title">📋 Процесс работы</div></div>
           <label class="check-row">
             <input type="checkbox" id="chkShowWF" ${t.showWorkflow !== false ? 'checked' : ''} />
             <span>Показывать 4 шага процесса</span>
           </label>
-          <div class="field">
-            <div class="lbl"><span>Рисую (✓) — 1 строка = 1 пункт</span></div>
-            <textarea id="inWillDraw" rows="3">${esc((t.willDraw || []).join('\n'))}</textarea>
-          </div>
-          <div class="field">
-            <div class="lbl"><span>Не рисую (✕) — 1 строка = 1 пункт</span></div>
-            <textarea id="inWontDraw" rows="3">${esc((t.wontDraw || []).join('\n'))}</textarea>
-          </div>
         </div>
 
         <div class="sec">
@@ -1492,10 +1463,7 @@
       document.getElementById('btnAddTosCol').addEventListener('click', () => {
         pushUndo(); t.columns.push({ title: '> New Section', items: ['New rule'] }); renderTosTab(); markDirty();
       });
-      document.getElementById('chkShowWW').addEventListener('change', e => { t.showWillWont = e.target.checked; markDirty(); });
       document.getElementById('chkShowWF').addEventListener('change', e => { t.showWorkflow = e.target.checked; markDirty(); });
-      document.getElementById('inWillDraw').addEventListener('input', e => { t.willDraw = e.target.value.split('\n'); markDirty(); });
-      document.getElementById('inWontDraw').addEventListener('input', e => { t.wontDraw = e.target.value.split('\n'); markDirty(); });
       document.getElementById('inTosHeart').addEventListener('input', e => { t.heartNote = e.target.value; markDirty(); });
       document.getElementById('inTosLegal').addEventListener('input', e => { t.legalNote = e.target.value; markDirty(); });
     }

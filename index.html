@@ -475,28 +475,6 @@
     .tos-foot .soft { color: #dfbddd; }
     .tos-foot .fine { font-size: 0.86rem; color: var(--dim); }
 
-    .ww-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px;
-    }
-    .ww-card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 12px; padding: 16px 18px;
-    }
-    .ww-head {
-      font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.14em;
-      text-transform: uppercase; margin-bottom: 11px;
-      display: flex; align-items: center; gap: 7px;
-    }
-    .ww-head.will { color: #2eeb8c; }
-    .ww-head.wont { color: #ff6b8b; }
-    .ww-list {
-      list-style: none; display: flex; flex-direction: column; gap: 7px;
-      font-size: 0.94rem; line-height: 1.45; color: #d6d6e0; font-weight: 300;
-    }
-    .ww-list li { display: flex; gap: 8px; align-items: baseline; }
-    .ww-mark.will { color: #2eeb8c; font-weight: 600; flex-shrink: 0; }
-    .ww-mark.wont { color: #ff6b8b; font-weight: 600; flex-shrink: 0; }
-
     .wf-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px;
     }
@@ -872,7 +850,7 @@
       .home { grid-template-columns: 1fr; gap: 28px; text-align: center; }
       .status-row, .socials, .ych-row, .slots-row { justify-content: center; }
       .status-row { font-size: 1.45rem; letter-spacing: 0.18em; }
-      .tos-cols, .calc-grid, .dm-grid, .type-grid, .ww-grid { grid-template-columns: 1fr; }
+      .tos-cols, .calc-grid, .dm-grid, .type-grid { grid-template-columns: 1fr; }
       .wf-strip { grid-template-columns: repeat(2, 1fr); }
       .price-item-body { grid-template-columns: 1fr; gap: 20px; }
       .models-row { flex-direction: column; text-align: center; }
@@ -1035,19 +1013,6 @@
           { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
           { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
         ],
-        showWillWont: true,
-        willDraw: [
-          'Any species (furry, anthro, scaly, etc.)',
-          'SFW, Suggestive & NSFW (18+ only)',
-          'Couples, expressive poses & emotions',
-          'Custom designs & reference sheets'
-        ],
-        wontDraw: [
-          'Underage / feral NSFW',
-          'Hateful or extreme content',
-          'Complex mecha / heavy armor (ask first)',
-          'AI training, NFTs or commercial resale'
-        ],
         showWorkflow: true,
         heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
         legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
@@ -1127,9 +1092,7 @@
         tos: {
           ...fb.tos,
           ...(r.tos || {}),
-          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns),
-          willDraw: Array.isArray(r.tos?.willDraw) ? r.tos.willDraw : structuredClone(fb.tos.willDraw),
-          wontDraw: Array.isArray(r.tos?.wontDraw) ? r.tos.wontDraw : structuredClone(fb.tos.wontDraw)
+          columns: Array.isArray(r.tos?.columns) ? r.tos.columns : structuredClone(fb.tos.columns)
         },
         price: {
           ...fb.price,
@@ -1345,9 +1308,6 @@
 
     function renderTos() {
       const t = DATA.tos;
-      const willItems = (t.willDraw || []).map(s => String(s).trim()).filter(Boolean);
-      const wontItems = (t.wontDraw || []).map(s => String(s).trim()).filter(Boolean);
-      const showWW = t.showWillWont !== false && (willItems.length || wontItems.length);
       const showWF = t.showWorkflow !== false;
 
       document.getElementById('p-tos').innerHTML = `
@@ -1361,22 +1321,6 @@
             </div>
           `).join('')}
         </div>
-        ${showWW ? `
-          <div class="ww-grid">
-            <div class="ww-card">
-              <div class="ww-head will"><span>✓</span><span>Will Draw</span></div>
-              <ul class="ww-list">
-                ${willItems.map(it => `<li><span class="ww-mark will">✓</span><span>${esc(it)}</span></li>`).join('')}
-              </ul>
-            </div>
-            <div class="ww-card">
-              <div class="ww-head wont"><span>✕</span><span>Won't Draw</span></div>
-              <ul class="ww-list">
-                ${wontItems.map(it => `<li><span class="ww-mark wont">✕</span><span>${esc(it)}</span></li>`).join('')}
-              </ul>
-            </div>
-          </div>
-        ` : ''}
         ${showWF ? `
           <div class="wf-strip">
             <div class="wf-step"><span class="wf-num">Step 01</span><span class="wf-txt">Idea &amp; Refs</span></div>
