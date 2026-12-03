@@ -536,17 +536,74 @@
     }
     .btn-ghost:hover { color: #fff; border-color: var(--line-hover); background: var(--surface-2); }
 
-    /* ================= GALLERY LIST ================= */
-    .price-list { display: flex; flex-direction: column; gap: 32px; }
-    .price-item {
-      padding-bottom: 30px; border-bottom: 1px solid var(--line);
-      display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 30px; align-items: start;
+    /* ================= GALLERY CATALOG ACCORDION ================= */
+    .catalog-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
     }
-    .price-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .p-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-    .p-name { font-size: 1.28rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+    .catalog-title {
+      font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--dim);
+    }
+    .catalog-all-btn {
+      padding: 6px 13px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--muted); font-family: var(--mono); font-size: 0.75rem;
+      cursor: pointer; transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .catalog-all-btn:hover { color: #fff; border-color: var(--accent); background: var(--surface-2); }
+
+    .price-list { display: flex; flex-direction: column; gap: 12px; }
+    .price-cat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .price-cat.open {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+    .cat-toggle {
+      width: 100%; padding: 16px 20px;
+      background: transparent; border: none; color: var(--text);
+      text-align: left; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .cat-head-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .p-name { font-size: 1.08rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+    .cat-sub { font-size: 0.84rem; color: var(--dim); }
+    .cat-head-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .cat-prices { display: inline-flex; align-items: baseline; gap: 10px; }
     .p-cost { font-family: var(--mono); font-size: 1.05rem; color: #fff; }
     .p-old { font-family: var(--mono); font-size: 0.9rem; color: var(--dim); text-decoration: line-through; }
+    .cat-count {
+      font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
+      padding: 3px 9px; border-radius: 99px;
+      background: var(--deep-bg); border: 1px solid var(--line);
+    }
+    .cat-arrow {
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--deep-bg); color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.25s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .price-cat.open .cat-arrow {
+      transform: rotate(180deg);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .cat-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(.22,.8,.36,1);
+    }
+    .price-cat.open .cat-collapse { grid-template-rows: 1fr; }
+    .cat-collapse-inner { overflow: hidden; }
+    .price-item-body {
+      padding: 20px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 28px; align-items: start;
+    }
     .p-sub { margin-top: 12px; font-size: 0.88rem; line-height: 1.6; color: var(--dim); white-space: pre-line; }
     .p-links { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
     .p-more {
@@ -576,7 +633,11 @@
     }
     .thumb:hover .thumb-zoom-hint { opacity: 1; }
 
-    .models-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 6px; }
+    .models-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+      padding: 16px 20px; margin-top: 4px;
+    }
     .models-row img {
       width: 96px; height: 96px; border-radius: 10px; object-fit: cover;
       border: 1px solid var(--line); cursor: zoom-in;
@@ -691,7 +752,8 @@
       .home { grid-template-columns: 1fr; gap: 28px; text-align: center; }
       .status-row, .socials, .ych-row { justify-content: center; }
       .status-row { font-size: 1.45rem; letter-spacing: 0.18em; }
-      .tos-cols, .calc-grid, .price-item, .dm-grid, .type-grid { grid-template-columns: 1fr; }
+      .tos-cols, .calc-grid, .dm-grid, .type-grid { grid-template-columns: 1fr; }
+      .price-item-body { grid-template-columns: 1fr; gap: 20px; }
       .models-row { flex-direction: column; text-align: center; }
       .lb-stage img { height: auto; width: 92vw; max-height: 78vh; }
       .lb-nav { width: 40px; height: 40px; }
@@ -713,7 +775,13 @@
       .nav-btn { width: 28px; height: 28px; }
       .urlbar { height: 30px; padding: 0 10px; font-size: 0.76rem; }
       .calc-shell { padding: 18px 14px; }
+      .cat-toggle { padding: 13px 14px; gap: 10px; }
+      .price-item-body { padding: 16px 14px; }
       .statusbar { padding: 9px 12px; font-size: 0.7rem; gap: 8px; }
+    }
+
+    @media (max-width: 440px) {
+      .cat-count { display: none; }
     }
   </style>
 </head>
@@ -887,6 +955,7 @@
       complex: false,
       addons: {}
     };
+    const openCatalogCats = new Set();
 
     function normalizeData(raw) {
       const r = raw && typeof raw === 'object' ? raw : {};
@@ -1205,35 +1274,58 @@
           </div>
         </div>
 
+        <div class="catalog-bar">
+          <span class="catalog-title">Examples &amp; Details</span>
+          <button type="button" class="catalog-all-btn fx-btn" id="toggleAllCatalog">${cats.length > 0 && cats.every(c => openCatalogCats.has(c.id)) ? 'Collapse all' : 'Expand all'}</button>
+        </div>
+
         <div class="price-list">
           ${cats.map(c => {
             const imgs = c.images || [];
             const off = catOffsets[c.id] || 0;
             const note = c.isRefSheet && refAddonsText ? ('Add-ons: ' + refAddonsText) : (c.metaNote || '');
+            const isOpen = openCatalogCats.has(c.id);
             return `
-              <div class="price-item">
-                <div>
-                  <div class="p-top">
+              <div class="price-cat ${isOpen ? 'open' : ''}" data-cat-id="${esc(c.id)}">
+                <button type="button" class="cat-toggle fx-btn" data-cat-toggle="${esc(c.id)}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                  <div class="cat-head-left">
                     <span class="p-name">${esc(c.name)}</span>
-                    ${c.oldPriceEur > 0 ? `<span class="p-old">${fmtMoney(c.oldPriceEur)}</span>` : ''}
-                    <span class="p-cost">${fmtMoney(c.priceEur)}</span>
+                    ${c.subtitle ? `<span class="cat-sub">${esc(c.subtitle)}</span>` : ''}
                   </div>
-                  <ul class="clean-list">
-                    ${(c.bullets || []).filter(b => String(b).trim()).map(b => `<li>${esc(b)}</li>`).join('')}
-                  </ul>
-                  ${note ? `<div class="p-sub">${esc(note)}</div>` : ''}
-                  <div class="p-links">
-                    <button class="p-more" data-select-type="${esc(c.id)}">Configure in calculator ↑</button>
-                    ${c.moreUrl ? `<a class="p-more" href="${esc(c.moreUrl)}" target="_blank" rel="noopener">More examples →</a>` : ''}
-                  </div>
-                </div>
-                <div class="thumbs ${imgs.length === 2 ? 'two' : ''}">
-                  ${imgs.map((src, i) => `
-                    <div class="thumb" data-lb="${off + i}">
-                      <img src="${esc(src)}" alt="${esc(c.name)} ${i + 1}" loading="lazy"/>
-                      <span class="thumb-zoom-hint">⤢</span>
+                  <div class="cat-head-right">
+                    <div class="cat-prices">
+                      ${c.oldPriceEur > 0 ? `<span class="p-old">${fmtMoney(c.oldPriceEur)}</span>` : ''}
+                      <span class="p-cost">${fmtMoney(c.priceEur)}</span>
                     </div>
-                  `).join('')}
+                    ${imgs.length > 0 ? `<span class="cat-count">${imgs.length} ${imgs.length === 1 ? 'pic' : 'pics'}</span>` : ''}
+                    <span class="cat-arrow" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </div>
+                </button>
+                <div class="cat-collapse">
+                  <div class="cat-collapse-inner">
+                    <div class="price-item-body">
+                      <div>
+                        <ul class="clean-list">
+                          ${(c.bullets || []).filter(b => String(b).trim()).map(b => `<li>${esc(b)}</li>`).join('')}
+                        </ul>
+                        ${note ? `<div class="p-sub">${esc(note)}</div>` : ''}
+                        <div class="p-links">
+                          <button type="button" class="p-more" data-select-type="${esc(c.id)}">Configure in calculator ↑</button>
+                          ${c.moreUrl ? `<a class="p-more" href="${esc(c.moreUrl)}" target="_blank" rel="noopener">More examples →</a>` : ''}
+                        </div>
+                      </div>
+                      <div class="thumbs ${imgs.length === 2 ? 'two' : ''}">
+                        ${imgs.map((src, i) => `
+                          <div class="thumb" data-lb="${off + i}">
+                            <img src="${esc(src)}" alt="${esc(c.name)} ${i + 1}" loading="lazy"/>
+                            <span class="thumb-zoom-hint">⤢</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             `;
@@ -1298,6 +1390,39 @@
           btnComplex.classList.toggle('active', calcState.complex);
           btnComplex.textContent = calcState.complex ? 'Yes (+discuss)' : 'No';
           updateCalcSummary(true);
+        });
+      }
+
+      const toggleAllBtn = document.getElementById('toggleAllCatalog');
+      const syncToggleAllLabel = () => {
+        if (!toggleAllBtn) return;
+        const cats = DATA.price.categories || [];
+        const allOpen = cats.length > 0 && cats.every(c => openCatalogCats.has(c.id));
+        toggleAllBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+      };
+
+      root.querySelectorAll('[data-cat-toggle]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.catToggle;
+        const card = btn.closest('.price-cat');
+        const willOpen = !openCatalogCats.has(id);
+        if (willOpen) openCatalogCats.add(id); else openCatalogCats.delete(id);
+        if (card) card.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        syncToggleAllLabel();
+      }));
+
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          const cats = DATA.price.categories || [];
+          const allOpen = cats.length > 0 && cats.every(c => openCatalogCats.has(c.id));
+          if (allOpen) openCatalogCats.clear();
+          else cats.forEach(c => openCatalogCats.add(c.id));
+          root.querySelectorAll('.price-cat').forEach(card => {
+            const isOpen = openCatalogCats.has(card.dataset.catId);
+            card.classList.toggle('open', isOpen);
+            card.querySelector('[data-cat-toggle]')?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          });
+          syncToggleAllLabel();
         });
       }
 
