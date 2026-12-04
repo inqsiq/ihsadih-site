@@ -475,20 +475,6 @@
     .tos-foot .soft { color: #dfbddd; }
     .tos-foot .fine { font-size: 0.86rem; color: var(--dim); }
 
-    .wf-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px;
-    }
-    .wf-step {
-      background: var(--deep-bg); border: 1px solid var(--line);
-      border-radius: 10px; padding: 11px 12px;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .wf-num {
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em;
-      color: var(--accent); text-transform: uppercase;
-    }
-    .wf-txt { font-size: 0.9rem; color: var(--text); font-weight: 400; }
-
     /* ================= CALCULATOR ================= */
     .calc-shell {
       background: var(--win-bg);
@@ -618,21 +604,6 @@
       color: var(--muted); font-family: var(--font); font-size: 0.9rem; cursor: pointer;
     }
     .btn-ghost:hover { color: #fff; border-color: var(--line-hover); background: var(--surface-2); }
-
-    .btn-tg {
-      width: 100%; padding: 10px 16px; border-radius: 10px;
-      border: 1px solid rgba(56, 178, 255, 0.4);
-      background: rgba(56, 178, 255, 0.12);
-      color: #cceaff; font-family: var(--font); font-size: 0.9rem;
-      font-weight: 500; text-decoration: none; text-align: center;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      cursor: pointer;
-    }
-    .btn-tg:hover {
-      background: rgba(56, 178, 255, 0.22);
-      border-color: rgba(56, 178, 255, 0.72);
-      color: #fff; transform: translateY(-1px);
-    }
 
     /* ================= GALLERY CATALOG ACCORDION ================= */
     .catalog-bar {
@@ -851,7 +822,6 @@
       .status-row, .socials, .ych-row, .slots-row { justify-content: center; }
       .status-row { font-size: 1.45rem; letter-spacing: 0.18em; }
       .tos-cols, .calc-grid, .dm-grid, .type-grid { grid-template-columns: 1fr; }
-      .wf-strip { grid-template-columns: repeat(2, 1fr); }
       .price-item-body { grid-template-columns: 1fr; gap: 20px; }
       .models-row { flex-direction: column; text-align: center; }
       .lb-stage img { height: auto; width: 92vw; max-height: 78vh; }
@@ -1013,7 +983,6 @@
           { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
           { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
         ],
-        showWorkflow: true,
         heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
         legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
       },
@@ -1308,7 +1277,6 @@
 
     function renderTos() {
       const t = DATA.tos;
-      const showWF = t.showWorkflow !== false;
 
       document.getElementById('p-tos').innerHTML = `
         <div class="tos-cols" style="--tos-cols: ${Math.max(1, (t.columns || []).length)}">
@@ -1321,14 +1289,6 @@
             </div>
           `).join('')}
         </div>
-        ${showWF ? `
-          <div class="wf-strip">
-            <div class="wf-step"><span class="wf-num">Step 01</span><span class="wf-txt">Idea &amp; Refs</span></div>
-            <div class="wf-step"><span class="wf-num">Step 02</span><span class="wf-txt">Sketch &amp; 50%</span></div>
-            <div class="wf-step"><span class="wf-num">Step 03</span><span class="wf-txt">Render &amp; Edits</span></div>
-            <div class="wf-step"><span class="wf-num">Step 04</span><span class="wf-txt">Full HD Art</span></div>
-          </div>
-        ` : ''}
         <div class="tos-foot">
           ${t.heartNote ? `<div class="soft">${esc(t.heartNote)}</div>` : ''}
           ${t.legalNote ? `<div class="fine">${esc(t.legalNote)}</div>` : ''}
@@ -1461,7 +1421,6 @@
               </div>
               <div class="sum-actions">
                 <button class="btn-primary fx-btn fx-sheen" id="copyOrderBtn">Copy order summary</button>
-                <a class="btn-tg fx-btn fx-sheen" id="sendTgOrderBtn" href="https://t.me/IhSadih" target="_blank" rel="noopener">Send to Telegram DM ✈</a>
                 <button class="btn-ghost fx-btn" data-go="order">Go to Commission Me →</button>
               </div>
             </aside>
@@ -1660,12 +1619,6 @@
       return "Hi IhSadih! I'd like to commission:\n• " + parts.join('\n• ');
     }
 
-    function getTelegramHandle() {
-      const dm = (DATA.order?.dmLinks || []).find(d => /t\.me\//i.test(d.url || ''));
-      const m = dm?.url?.match(/t\.me\/([A-Za-z0-9_]+)/i);
-      return m ? m[1] : 'IhSadih';
-    }
-
     function selectCalcType(id) {
       calcState.typeId = id;
       document.querySelectorAll('.type-opt').forEach(x => x.classList.toggle('active', x.dataset.type === id));
@@ -1767,12 +1720,6 @@
         const dir = Number(b.dataset.dir);
         b.disabled = (dir < 0 && cur <= 0) || (dir > 0 && cur >= (a?.maxCount || 5));
       });
-
-      const tgBtn = document.getElementById('sendTgOrderBtn');
-      if (tgBtn) {
-        const summary = buildOrderSummaryText();
-        tgBtn.href = `https://t.me/${getTelegramHandle()}?text=${encodeURIComponent(summary)}`;
-      }
     }
 
     function renderOrder() {

@@ -573,7 +573,6 @@
           { title: '> Payment', items: ['EUR / USD via Boosty or Lava.Top.', '50% prepayment before sketch.', 'No refunds (due to sanctions in my country).'] },
           { title: '> Process', items: ['Max 3 months (usually ~1 month).', 'I’ll notify if delayed. Feel free to ping me.', 'Full personal rights; credit required when sharing.', 'Commercial use → ask me first.'] }
         ],
-        showWorkflow: true,
         heartNote: 'By commissioning me, you help me feel independent and pay for my life (and house) ♡',
         legalNote: 'You have no right to use my commissioned/personal works for commercial purposes, NFTs, AI training, or resale.'
       },
@@ -1425,14 +1424,6 @@
         </div>
 
         <div class="sec">
-          <div class="sec-head"><div class="sec-title">📋 Процесс работы</div></div>
-          <label class="check-row">
-            <input type="checkbox" id="chkShowWF" ${t.showWorkflow !== false ? 'checked' : ''} />
-            <span>Показывать 4 шага процесса</span>
-          </label>
-        </div>
-
-        <div class="sec">
           <div class="sec-head"><div class="sec-title">♡ Нижние заметки</div></div>
           <div class="field">
             <div class="lbl"><span>Тёплая заметка</span></div>
@@ -1463,7 +1454,6 @@
       document.getElementById('btnAddTosCol').addEventListener('click', () => {
         pushUndo(); t.columns.push({ title: '> New Section', items: ['New rule'] }); renderTosTab(); markDirty();
       });
-      document.getElementById('chkShowWF').addEventListener('change', e => { t.showWorkflow = e.target.checked; markDirty(); });
       document.getElementById('inTosHeart').addEventListener('input', e => { t.heartNote = e.target.value; markDirty(); });
       document.getElementById('inTosLegal').addEventListener('input', e => { t.legalNote = e.target.value; markDirty(); });
     }
